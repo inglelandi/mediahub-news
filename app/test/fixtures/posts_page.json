@@ -1,0 +1,48 @@
+[
+  {
+    "id": 101,
+    "date_gmt": "2026-11-18T09:30:00",
+    "link": "https://a.test/2026/11/first-story/",
+    "title": { "rendered": "Mediahub&#8217;s first story &amp; more" },
+    "excerpt": { "rendered": "<p>First excerpt with <em>tags</em> [&hellip;]</p>\n" },
+    "categories": [3],
+    "tags": [12],
+    "mediahub": {
+      "image": { "url": "https://a.test/wp-content/uploads/2026/11/first-768x432.jpg", "width": 768, "height": 432 },
+      "author_name": "Jane Doe",
+      "categories": [ { "id": 3, "name": "Politics", "slug": "politics" } ],
+      "tags": [ { "id": 12, "name": "Elections &amp; Votes", "slug": "elections" } ]
+    }
+  },
+  {
+    "id": 102,
+    "date_gmt": "2026-11-18T08:00:00",
+    "link": "https://a.test/2026/11/no-image/",
+    "title": { "rendered": "No image here" },
+    "excerpt": { "rendered": "<p>Second.</p>" },
+    "categories": [],
+    "tags": [],
+    "mediahub": { "image": null, "author_name": "", "categories": [], "tags": [] }
+  },
+  {
+    "id": 103,
+    "date_gmt": "2026-11-17T20:15:00",
+    "link": "https://a.test/2026/11/embedded-media/",
+    "title": { "rendered": "Embedded media fallback" },
+    "excerpt": { "rendered": "<p>Third.</p>" },
+    "categories": [5],
+    "tags": [],
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "source_url": "https://a.test/wp-content/uploads/2026/11/third.jpg",
+          "media_details": {
+            "sizes": {
+              "medium_large": { "source_url": "https://a.test/wp-content/uploads/2026/11/third-768x512.jpg", "width": 768, "height": 512 }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

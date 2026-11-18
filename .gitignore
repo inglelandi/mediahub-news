@@ -1,0 +1,10 @@
+# Claude Code plugin export and its how-to; not part of Mediahub News
+/claude-skills-export.zip
+/HOW-TO-USE.md
+
+# Built plugin archive; the source is wordpress/mediahub-bridge/
+/wordpress/*.zip
+
+# OS
+.DS_Store
+Thumbs.db
