@@ -1,7 +1,7 @@
 name: mediahub_news
-description: "A new Flutter project."
+description: "One Flipboard-style feed for Business Voice, Startupper, GovNews and Green Business."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0
@@ -22,6 +22,19 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+
+# Launcher icons for both platforms from assets/brand/ (rendered from the SVGs
+# there); regenerate with `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/brand/icon-1024.png
+  adaptive_icon_background: "#0E7C86"
+  adaptive_icon_foreground: assets/brand/icon-foreground.png
+  adaptive_icon_monochrome: assets/brand/icon-foreground.png
+  remove_alpha_ios: true
+  min_sdk_android: 24

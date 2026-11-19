@@ -1,0 +1,6 @@
+# Copy to android/key.properties (ignored by git) and fill in. See docs/release.md.
+# Keep the keystore outside the repository; use forward slashes in the path.
+storeFile=C:/Users/YOU/mediahub-upload-keystore.jks
+storePassword=
+keyAlias=upload
+keyPassword=

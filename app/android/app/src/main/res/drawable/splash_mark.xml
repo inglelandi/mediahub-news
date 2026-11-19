@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The M mark from assets/brand/mark.svg, white, for the pre-Android-12 splash. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="140dp"
+    android:height="120dp"
+    android:viewportWidth="560"
+    android:viewportHeight="480">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,0h120v480h-120z M136,27L272,256.5L272,466.5L136,237z M424,27L288,256.5L288,466.5L424,237z M440,0h120v480h-120z"/>
+</vector>

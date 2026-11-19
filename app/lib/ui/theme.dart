@@ -3,9 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// Colour tokens from docs/flipboard-reference.md section 7.
 abstract final class MhColors {
-  // shortcut: placeholder accent until the brand colour is chosen; Flipboard
-  // red is deliberately not used.
-  static const accent = Color(0xFFD62828);
+  /// Petrol teal (docs/adr/0002); deliberately not a red like Flipboard's.
+  static const accent = Color(0xFF0E7C86);
   static const textPrimary = Color(0xFF262626);
   static const textSecondary = Color(0xFF555555);
   static const textTertiary = Color(0xFF747474);

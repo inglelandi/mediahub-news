@@ -52,7 +52,7 @@ to be set once the sites' current mobile metrics are known**.
 | 3 | Topics and personalisation | Pick topics at onboarding, For You reflects them, Following tab | complete (2026-11-18, verified on the emulator) | .claude/plans/mediahub-news-topics.plan.md |
 | 4 | Explore and search | Popular categories/tags and cross-site search | complete (2026-11-18, verified on the emulator) | .claude/plans/mediahub-news-explore.plan.md |
 | 5 | Flipboard feel | Page flip animation, cover story, offline cache, dark mode | complete (2026-11-18, verified on the emulator) | .claude/plans/mediahub-news-flipboard-feel.plan.md |
-| 6 | Store release | Signed build in the store(s) with listing assets | pending | — |
+| 6 | Store release | Signed build in the store(s) with listing assets | in-progress (release build, icon, splash, signing wiring and listing material done 2026-11-19 and verified on the emulator; the owner creates the upload key and uploads, see docs/release.md) | .claude/plans/mediahub-news-store-release.plan.md |
 
 ## Open Questions
 - [x] The four site URLs: businessvoice.gr, startupper.gr, govnews.gr, greenbusiness.gr (2026-11-18). They share some names ("Νέα", "Ελλάδα", "Επιχειρήσεις") but their top categories are mostly layout helpers ("SLIDER", "Featured 1", "homepage slider"), so the topic picker needs curation, not raw counts.
