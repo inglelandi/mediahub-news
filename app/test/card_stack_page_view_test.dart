@@ -36,5 +36,15 @@ void main() {
     expect(find.text('page 0'), findsNothing);
     expect(find.text('page 1'), findsOneWidget);
     expect(tester.getCenter(find.text('page 1')), pager.center);
+    // The page left behind is kept alive one screen back but must not be
+    // painted under the new top card.
+    expect(
+      find.ancestor(
+        of: find.text('page 0', skipOffstage: false),
+        matching: find.byWidgetPredicate((w) => w is Offstage && w.offstage,
+            skipOffstage: false),
+      ),
+      findsOneWidget,
+    );
   });
 }

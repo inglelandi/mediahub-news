@@ -85,6 +85,9 @@ class _StackedPage extends StatelessWidget {
             MediaQuery.disableAnimationsOf(context)) {
           return child!;
         }
+        // Once the move is over the page left behind sits a screen or more
+        // back; pinning it into view would paint it under the new top card.
+        if (t >= 1) return Offstage(child: child);
         if (t > 0) {
           final p = math.min(t, 1.0);
           return Transform.translate(
