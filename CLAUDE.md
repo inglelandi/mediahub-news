@@ -23,7 +23,7 @@ Decided 2026-11-19 (`docs/adr/0002`): application ID `com.mediahubnews.app` on b
 - `.claude/prds/mediahub-news.prd.md` — requirements and milestones
 - `.claude/plans/` — one plan per milestone; the current one is `mediahub-news-store-release.plan.md`
 - `wordpress/mediahub-bridge/` — the bridge plugin for the four sites; its README lists the REST URLs the app calls
-- `app/` — the Flutter app: `lib/data` (models, WordPress client, feed repository with ranking, topics, prefs), `lib/ui/feed` (flip pager, cards), `lib/ui/reader`, `lib/ui/onboarding` (topic picker), `lib/ui/home` (bottom bar), `lib/ui/following` (topic grid, topic feed), `lib/ui/explore` (search + popular topics), `lib/ui/saved` (bookmarks + appearance menu), `lib/data/feed_cache.dart` (offline For You), `lib/services.dart`; `assets/brand/` (icon SVGs and the rendered PNGs the icon generator reads; not bundled); tests in `app/test`. Milestones 1–6 done on the Android side; the owner creates the upload key and uploads (`docs/release.md`); iOS needs a Mac
+- `app/` — the Flutter app: `lib/data` (models, WordPress client, feed repository with ranking, topics, prefs), `lib/ui/feed` (card-stack pager, cards), `lib/ui/reader`, `lib/ui/onboarding` (topic picker), `lib/ui/home` (bottom bar), `lib/ui/following` (topic grid, topic feed), `lib/ui/explore` (search + popular topics), `lib/ui/saved` (bookmarks + appearance menu), `lib/data/feed_cache.dart` (offline For You), `lib/services.dart`; `assets/brand/` (icon SVGs and the rendered PNGs the icon generator reads; not bundled); tests in `app/test`. Milestones 1–6 done on the Android side; the owner creates the upload key and uploads (`docs/release.md`); iOS needs a Mac
 
 ## How to work in this project
 
@@ -32,7 +32,7 @@ Decided 2026-11-19 (`docs/adr/0002`): application ID `com.mediahubnews.app` on b
 3. **Pick the workflow by task type:** new feature `ecc:orch-add-feature`, bug `ecc:orch-fix-defect`, change existing behaviour `ecc:orch-change-feature`, refactor `ecc:orch-refine-code`, first version from a spec `ecc:orch-build-mvp`.
 4. **Keep it small.** Ponytail mode is on: the smallest complete change, no unrequested features. `ponytail:ponytail-review` checks a diff for bloat.
 5. **Test and review before calling work done:** tests for new logic, `/code-review` on the diff, `/security-review` when touching auth, payments, user data or APIs.
-6. **Don't commit, push or publish without asking.**
+6. **Don't commit, push or publish without asking.** Work on a branch and open a pull request; `main` changes only by merging one (decided 2026-12-02).
 7. **Record decisions** that are hard to reverse with `ecc:architecture-decision-records`.
 
 ## Skill map

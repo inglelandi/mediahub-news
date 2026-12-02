@@ -7,7 +7,7 @@ import '../../services.dart';
 import '../reader/reader_screen.dart';
 import '../theme.dart';
 import 'article_card.dart';
-import 'flip_page_view.dart';
+import 'card_stack_page_view.dart';
 import 'page_packer.dart';
 
 /// The "For You" feed: latest posts from every site, packed into flip pages.
@@ -123,7 +123,7 @@ class _FeedScreenState extends State<FeedScreen> {
       final endPage = _repo.hasMore ? 0 : 1;
       body = RefreshIndicator(
         onRefresh: _refresh,
-        child: FlipPageView(
+        child: CardStackPageView(
           controller: _controller,
           itemCount: _pages.length + endPage,
           onPageChanged: _onPageChanged,

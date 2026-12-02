@@ -178,7 +178,7 @@ event list for Mediahub's own analytics later.
 | 18 photo-tile categories, pick at least 3, swipe up to continue | Same screen, tiles = popular categories and tags from the 4 sites (merged by slug), pick at least 3 |
 | Home carousel of followed sections with sliding titles | Home = "For You" page plus one page per followed topic, swipe sideways between them |
 | Bottom tabs Home, Following, Explore, Notifications, Profile | Home, Following, Explore, Bookmarks (no accounts, so no Notifications/Profile) |
-| FlipView vertical page flip, pages packed by template with scores | Vertical `PageView` with a 3D fold transform; templates: cover (1 item), two-up, three-up; same "first page is a cover" rule |
+| FlipView vertical page flip, pages packed by template with scores | Vertical `PageView` with a card-stack transition (the 3D fold was replaced on 2026-12-02: the next page slides up over the current one, which shrinks and dims underneath); templates: cover (1 item), two-up, three-up; same "first page is a cover" rule |
 | Cover page 36 dp title on full-bleed image | Same |
 | Post card: image, 22 sp title (4 lines), 15 sp publisher, excerpt | Same, publisher = site name + favicon, excerpt from `excerpt.rendered` |
 | Fetch 10, load 20 more, prefetch 10 pages before the end | Same numbers, per site, merged |

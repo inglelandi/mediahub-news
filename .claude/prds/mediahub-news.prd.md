@@ -31,7 +31,7 @@ to be set once the sites' current mobile metrics are known**.
 ## Scope
 **MVP**
 - Onboarding: pick at least 3 categories or tags (popular ones, merged across the 4 sites).
-- For You feed: cover story plus card pages, vertical page flip, pull to refresh, infinite paging.
+- For You feed: cover story plus card pages, vertical card-stack page transition, pull to refresh, infinite paging.
 - Following: the user's categories/tags as chips, each opening its own feed; follow/unfollow.
 - Explore: popular categories and popular tags (by post count) and search across the 4 sites.
 - Article reader: hero image, title, source, author, date, body HTML, share, "open on site".
