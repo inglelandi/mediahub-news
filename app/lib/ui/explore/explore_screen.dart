@@ -100,7 +100,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
         ),
       ),
       body: results == null || loading == null
-          ? _PopularTopics(popular: _popular, onOpen: _openTopic)
+          ? _PopularTopics(
+              popular: _popular,
+              latestImage: widget.services.topics.latestImage,
+              onOpen: _openTopic,
+            )
           : _SearchResults(
               key: ValueKey(_query),
               query: _query,
@@ -115,9 +119,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
 }
 
 class _PopularTopics extends StatelessWidget {
-  const _PopularTopics({required this.popular, required this.onOpen});
+  const _PopularTopics({
+    required this.popular,
+    required this.latestImage,
+    required this.onOpen,
+  });
 
   final Future<List<MergedTopic>> popular;
+  final Future<Uri?> Function(MergedTopic) latestImage;
   final ValueChanged<MergedTopic> onOpen;
 
   @override
@@ -155,6 +164,7 @@ class _PopularTopics extends StatelessWidget {
                 itemCount: topics.length,
                 itemBuilder: (context, i) => TopicTile(
                   topic: topics[i],
+                  image: latestImage(topics[i]),
                   onTap: () => onOpen(topics[i]),
                 ),
               ),

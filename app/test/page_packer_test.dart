@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mediahub_news/data/models.dart';
+import 'package:mediahub_news/data/topics.dart';
 import 'package:mediahub_news/sources.dart';
 import 'package:mediahub_news/ui/feed/page_packer.dart';
 
@@ -74,5 +75,33 @@ void main() {
     final pages = packPages([article(1), article(2)], startWithCover: false);
     expect(pages.single.kind, PageKind.twoUp);
     expect(ids(pages.single), [1, 2]);
+  });
+
+  test('withTopicPages inserts a topics page after every N story pages', () {
+    final stories = [
+      for (var i = 1; i <= 5; i++) FeedPageLayout(PageKind.cover, [article(i)]),
+    ];
+    final topics = [
+      for (var i = 0; i < 5; i++)
+        MergedTopic(kind: TopicKind.category, name: 'T$i', termIds: {'s': i}),
+    ];
+
+    expect(withTopicPages(stories, const []), same(stories));
+
+    final pages = withTopicPages(stories, topics, every: 2, perPage: 3);
+    expect(pages.map((p) => p.kind), [
+      PageKind.cover,
+      PageKind.cover,
+      PageKind.topics,
+      PageKind.cover,
+      PageKind.cover,
+      PageKind.topics,
+      PageKind.cover,
+    ]);
+    expect(pages[2].topics.map((t) => t.name), ['T0', 'T1', 'T2']);
+    expect(pages[5].topics.map((t) => t.name), ['T3', 'T4'],
+        reason: 'the rest, then no more topic pages');
+    expect(withTopicPages(stories, topics.take(3).toList(), every: 2)
+        .where((p) => p.kind == PageKind.topics).length, 1);
   });
 }

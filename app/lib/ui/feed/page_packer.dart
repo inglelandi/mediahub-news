@@ -1,13 +1,41 @@
 import '../../data/models.dart';
+import '../../data/topics.dart';
 
-enum PageKind { cover, twoUp, threeUp }
+enum PageKind { cover, twoUp, threeUp, topics }
 
-/// One flip page: a cover (one item), two cards or three cards.
+/// One flip page: a cover (one item), two cards, three cards, or topics the
+/// reader could follow.
 class FeedPageLayout {
-  const FeedPageLayout(this.kind, this.items);
+  const FeedPageLayout(this.kind, this.items, {this.topics = const []});
 
   final PageKind kind;
   final List<Article> items;
+  final List<MergedTopic> topics;
+}
+
+/// Inserts a topics page after every [every] story pages, each showing the
+/// next [perPage] of [suggestions], until they run out.
+List<FeedPageLayout> withTopicPages(
+  List<FeedPageLayout> pages,
+  List<MergedTopic> suggestions, {
+  int every = 8,
+  int perPage = 6,
+}) {
+  if (suggestions.isEmpty) return pages;
+  final out = <FeedPageLayout>[];
+  var offset = 0;
+  for (var i = 0; i < pages.length; i++) {
+    out.add(pages[i]);
+    if ((i + 1) % every != 0 || offset >= suggestions.length) continue;
+    final end = (offset + perPage).clamp(0, suggestions.length);
+    out.add(FeedPageLayout(
+      PageKind.topics,
+      const [],
+      topics: suggestions.sublist(offset, end),
+    ));
+    offset = end;
+  }
+  return out;
 }
 
 /// Packs articles into flip pages in order. The first page is a cover built

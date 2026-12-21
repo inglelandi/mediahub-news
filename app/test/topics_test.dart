@@ -123,4 +123,54 @@ void main() {
     );
     expect(single.termIds, {'a': 77});
   });
+
+  test('latestImage takes the newest post with an image, once per topic',
+      () async {
+    final sources = [
+      Source(id: 'a', name: 'A', baseUrl: Uri.parse('https://a.test')),
+      Source(id: 'b', name: 'B', baseUrl: Uri.parse('https://b.test')),
+    ];
+    final requests = <Uri>[];
+    final client = MockClient((request) async {
+      requests.add(request.url);
+      // a.test fails, b.test has one tagged post with an image.
+      if (request.url.host == 'a.test') return http.Response('down', 500);
+      return http.Response(
+        jsonEncode([
+          {
+            'id': 1,
+            'title': {'rendered': 'x'},
+            'mediahub': {
+              'image': {'url': 'https://b.test/x.jpg', 'width': 1, 'height': 1},
+            },
+          },
+        ]),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    final repo = TopicRepository(WpApi(client), sources);
+    const topic = MergedTopic(
+      kind: TopicKind.tag,
+      name: 'Ελλάδα',
+      termIds: {'a': 7, 'b': 12},
+    );
+
+    expect(await repo.latestImage(topic), Uri.parse('https://b.test/x.jpg'));
+    expect(requests.map((u) => u.host), ['a.test', 'b.test']);
+    final b = requests.last.queryParameters;
+    expect(b['tags'], '12');
+    expect(b['per_page'], '1');
+    expect(b.containsKey('categories'), isFalse);
+
+    await repo.latestImage(topic);
+    expect(requests.length, 2, reason: 'memoised per topic');
+
+    const none = MergedTopic(
+      kind: TopicKind.category,
+      name: 'Down',
+      termIds: {'a': 1},
+    );
+    expect(await repo.latestImage(none), isNull);
+  });
 }

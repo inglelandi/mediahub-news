@@ -37,6 +37,7 @@ to be set once the sites' current mobile metrics are known**.
 - Article reader: hero image, title, source, author, date, body HTML, share, "open on site".
 - Bookmarks stored on the device; last loaded feed readable offline.
 - WordPress bridge plugin installed on each site so one request returns a complete card.
+- Topic tiles (Explore, Following, picker) show the featured image of the topic's newest post. For You inserts a "Topics to follow" page after every eight story pages with popular topics the reader does not follow yet.
 - Profile tab: light/dark/system appearance, text size (small to larger, applied to cards and reader), Help (version, sources, contact, privacy policy). Account rows (sign in or create account, log out, delete account) on Firebase Authentication with e-mail and password (ADR 0003); an account is an identity only, sync is a later decision.
 
 **Out of scope**

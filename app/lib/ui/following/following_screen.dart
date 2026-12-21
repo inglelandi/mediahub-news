@@ -69,6 +69,7 @@ class FollowingScreen extends StatelessWidget {
                   itemCount: followed.length,
                   itemBuilder: (context, i) => TopicTile(
                     topic: followed[i],
+                    image: services.topics.latestImage(followed[i]),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => TopicFeedScreen(
