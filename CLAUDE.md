@@ -6,7 +6,7 @@
 - **What it does, in one sentence:** A Flipboard-style news reader that merges the articles of four WordPress sites into one personalised, latest-first feed with followable categories and tags.
 - **Who it is for:** Mobile readers of the four sites who want one app instead of four websites.
 - **Platform:** Android and iOS from one Flutter codebase (decided 2026-11-18, `docs/adr/0001-flutter-for-both-platforms.md`)
-- **Stack:** Flutter 3.50 stable (Dart 3), `material_ui` with own tokens (Flutter 3.50 deprecates `package:flutter/material.dart`; import `package:material_ui/material_ui.dart` everywhere, or `google_fonts` returns an incompatible `TextTheme`); `http`, `cached_network_image`, `flutter_widget_from_html_core`, `url_launcher`, `share_plus`, `google_fonts`; backend is the four sites' WordPress REST API plus `wordpress/mediahub-bridge`; no own server
+- **Stack:** Flutter 3.50 stable (Dart 3), `material_ui` with own tokens (Flutter 3.50 deprecates `package:flutter/material.dart`; import `package:material_ui/material_ui.dart` everywhere, or `google_fonts` returns an incompatible `TextTheme`); `http`, `cached_network_image`, `flutter_widget_from_html_core`, `url_launcher`, `share_plus`, `google_fonts`, `firebase_core` + `firebase_auth` (accounts, decided 2026-12-21, `docs/adr/0003`; needs the owner's `google-services.json`, see `docs/release.md` section 7); backend is the four sites' WordPress REST API plus `wordpress/mediahub-bridge`; no own server
 - **Toolchain on this PC:** Flutter SDK at `C:\Users\User\flutter` (not on PATH: run `C:\Users\User\flutter\bin\flutter` or add the folder to the user PATH); Android SDK 36 at `%LOCALAPPDATA%\Android\Sdk` with licences accepted but no `cmdline-tools`; emulator `Medium_Phone_API_37.0`; no Mac, so no iOS builds here. Commands: `flutter analyze`, `flutter test`, `flutter build apk --debug`, `adb install -r build/app/outputs/flutter-apk/app-debug.apk`; release builds and store steps in `docs/release.md`
 - **Sources:** businessvoice.gr, startupper.gr, govnews.gr, greenbusiness.gr (bridge plugin active on all four since 2026-11-18; listed in `app/lib/sources.dart`)
 - **Languages:** content is Greek; app UI strings are English for now (TBD whether the UI should be Greek, English or both). Fonts must cover Greek: Fira Sans Condensed + Source Serif 4
@@ -17,13 +17,13 @@ Decided 2026-11-19 (`docs/adr/0002`): application ID `com.mediahubnews.app` on b
 ## Repo layout
 
 - `docs/flipboard-reference.md` — evidence from the real Flipboard APK, what Mediahub keeps or drops, feed ranking rule
-- `docs/adr/` — architecture decisions (0001: Flutter for both platforms; 0002: application ID and brand colour)
+- `docs/adr/` — architecture decisions (0001: Flutter for both platforms; 0002: application ID and brand colour; 0003: accounts in Firebase Auth)
 - `docs/release.md` — upload key, release builds, Play Console and iOS steps for the owner
 - `docs/store/` — Play listing texts (Greek + English), privacy policy, icon, feature graphic, screenshots
 - `.claude/prds/mediahub-news.prd.md` — requirements and milestones
 - `.claude/plans/` — one plan per milestone; the current one is `mediahub-news-store-release.plan.md`
 - `wordpress/mediahub-bridge/` — the bridge plugin for the four sites; its README lists the REST URLs the app calls
-- `app/` — the Flutter app: `lib/data` (models, WordPress client, feed repository with ranking, topics, prefs), `lib/ui/feed` (card-stack pager, cards), `lib/ui/reader`, `lib/ui/onboarding` (topic picker), `lib/ui/home` (bottom bar), `lib/ui/following` (topic grid, topic feed), `lib/ui/explore` (search + popular topics), `lib/ui/saved` (bookmarks), `lib/ui/profile` (appearance, text size, help; account rows wait for ADR 0003), `lib/data/feed_cache.dart` (offline For You), `lib/services.dart`; `assets/brand/` (icon SVGs and the rendered PNGs the icon generator reads; not bundled); tests in `app/test`. Milestones 1–6 done on the Android side; the owner creates the upload key and uploads (`docs/release.md`); iOS needs a Mac
+- `app/` — the Flutter app: `lib/data` (models, WordPress client, feed repository with ranking, topics, prefs), `lib/ui/feed` (card-stack pager, cards), `lib/ui/reader`, `lib/ui/onboarding` (topic picker), `lib/ui/home` (bottom bar), `lib/ui/following` (topic grid, topic feed), `lib/ui/explore` (search + popular topics), `lib/ui/saved` (bookmarks), `lib/ui/profile` (account rows via Firebase Auth, appearance, text size, help), `lib/data/feed_cache.dart` (offline For You), `lib/services.dart`; `assets/brand/` (icon SVGs and the rendered PNGs the icon generator reads; not bundled); tests in `app/test`. Milestones 1–6 done on the Android side; the owner creates the upload key and uploads (`docs/release.md`); iOS needs a Mac
 
 ## How to work in this project
 

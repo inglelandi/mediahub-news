@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
 import 'data/feed_cache.dart';
 import 'data/feed_repository.dart';
 import 'data/preferences.dart';
@@ -13,6 +15,7 @@ class Services {
     required this.topics,
     required this.sources,
     required this.feedCache,
+    this.auth,
   });
 
   final WpApi api;
@@ -20,6 +23,9 @@ class Services {
   final TopicRepository topics;
   final List<Source> sources;
   final FeedCache feedCache;
+
+  /// Null until the owner adds the Firebase config (docs/release.md section 7).
+  final FirebaseAuth? auth;
 
   /// Only For You is kept for offline reading.
   FeedRepository feed(FeedQuery query) => FeedRepository(

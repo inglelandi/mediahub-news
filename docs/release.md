@@ -114,3 +114,24 @@ C:\Users\User\flutter\bin\dart run flutter_launcher_icons
 
 which rewrites the Android `mipmap-*` and `drawable-*` icon folders, `values/colors.xml` and the
 iOS `AppIcon.appiconset`.
+
+## 7. Firebase (accounts)
+
+The Profile screen signs readers in with Firebase Authentication (`docs/adr/0003`). On Android,
+until the config below exists the account rows show "Not available yet" and everything else
+works. On iOS the Firebase SDK aborts at launch without its plist, so add step 3 before the
+first iOS build.
+
+1. In the Firebase console create a project, then add an Android app with package name
+   `com.mediahubnews.app` and an iOS app with the same bundle ID.
+2. Under Authentication, enable the **Email/Password** sign-in method.
+3. Download `google-services.json` into `app/android/app/` and `GoogleService-Info.plist` into
+   `app/ios/Runner/` (add it to the Runner target in Xcode). Both files hold the project's API
+   key; keep them out of git if the repository ever becomes public.
+4. In `app/android/settings.gradle.kts` add
+   `id("com.google.gms.google-services") version "4.4.4" apply false` to the `plugins` block, and
+   in `app/android/app/build.gradle.kts` add `id("com.google.gms.google-services")` after
+   `id("com.android.application")`.
+5. Rebuild. Sign in or create account, log out and delete account then work on the device.
+6. Before release, update `docs/store/privacy-policy.md`, the Play data-safety answers and the
+   "No account" line of the listing: the app now stores the reader's e-mail address in Firebase.
