@@ -19,6 +19,7 @@ Decided 2026-11-19 (`docs/adr/0002`): application ID `com.mediahubnews.app` on b
 - `docs/flipboard-reference.md` — evidence from the real Flipboard APK, what Mediahub keeps or drops, feed ranking rule
 - `docs/adr/` — architecture decisions (0001: Flutter for both platforms; 0002: application ID and brand colour)
 - `docs/release.md` — upload key, release builds, Play Console and iOS steps for the owner
+- `.github/workflows/release.yml` — after each merge to `main`, builds the release APK and AAB and publishes them on a GitHub Release (signing secrets in `docs/release.md` section 8)
 - `docs/store/` — Play listing texts (Greek + English), privacy policy, icon, feature graphic, screenshots
 - `.claude/prds/mediahub-news.prd.md` — requirements and milestones
 - `.claude/plans/` — one plan per milestone; the current one is `mediahub-news-store-release.plan.md`
