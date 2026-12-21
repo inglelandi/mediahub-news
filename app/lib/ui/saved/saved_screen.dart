@@ -6,8 +6,7 @@ import '../feed/article_card.dart';
 import '../reader/reader_screen.dart';
 
 /// Stories the reader bookmarked, newest first, readable offline once their
-/// body has loaded. The appearance setting lives in its header, as the
-/// nearest thing to Flipboard's profile settings in an app without accounts.
+/// body has loaded.
 class SavedScreen extends StatelessWidget {
   const SavedScreen({super.key, required this.services});
 
@@ -32,22 +31,6 @@ class SavedScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Saved'),
             backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            actions: [
-              PopupMenuButton<ThemeMode>(
-                tooltip: 'Appearance',
-                icon: const Icon(Icons.brightness_6_outlined),
-                initialValue: prefs.themeMode,
-                onSelected: prefs.setThemeMode,
-                itemBuilder: (_) => const [
-                  PopupMenuItem(
-                    value: ThemeMode.system,
-                    child: Text('Match system'),
-                  ),
-                  PopupMenuItem(value: ThemeMode.light, child: Text('Light')),
-                  PopupMenuItem(value: ThemeMode.dark, child: Text('Dark')),
-                ],
-              ),
-            ],
           ),
           body: saved.isEmpty
               ? Center(

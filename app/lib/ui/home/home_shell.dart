@@ -5,11 +5,12 @@ import '../../services.dart';
 import '../explore/explore_screen.dart';
 import '../feed/feed_screen.dart';
 import '../following/following_screen.dart';
+import '../profile/profile_screen.dart';
 import '../saved/saved_screen.dart';
 import '../theme.dart';
 
-/// Bottom bar with Home (For You), Explore, Following and Saved, dark like
-/// Flipboard's.
+/// Bottom bar with Home (For You), Explore, Following, Saved and Profile,
+/// dark like Flipboard's.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.services});
 
@@ -44,6 +45,7 @@ class _HomeShellState extends State<HomeShell> {
           ExploreScreen(services: widget.services),
           FollowingScreen(services: widget.services),
           SavedScreen(services: widget.services),
+          ProfileScreen(services: widget.services),
         ],
       ),
       bottomNavigationBar: NavigationBarTheme(
@@ -78,6 +80,11 @@ class _HomeShellState extends State<HomeShell> {
               icon: Icon(Icons.bookmark_outline),
               selectedIcon: Icon(Icons.bookmark),
               label: 'Saved',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person),
+              label: 'Profile',
             ),
           ],
         ),
