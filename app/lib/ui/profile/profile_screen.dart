@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/preferences.dart';
 import '../../services.dart';
+import 'account_rows.dart';
 import 'help_screen.dart';
 
-/// Appearance, text size and help. Account rows (sign in, log out, delete
-/// account) wait for the backend decision in docs/adr/0003.
+/// Account (Firebase Auth, docs/adr/0003), appearance, text size and help.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.services});
 
@@ -24,6 +24,8 @@ class ProfileScreen extends StatelessWidget {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
+            AccountRows(auth: services.auth),
+            const Divider(height: 24),
             _Setting(
               title: 'Appearance',
               child: SegmentedButton<ThemeMode>(
