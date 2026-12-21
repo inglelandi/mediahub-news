@@ -56,6 +56,7 @@ to be set once the sites' current mobile metrics are known**.
 | 5 | Flipboard feel | Page flip animation, cover story, offline cache, dark mode | complete (2026-11-18, verified on the emulator) | .claude/plans/mediahub-news-flipboard-feel.plan.md |
 | 6 | Store release | Signed build in the store(s) with listing assets | in-progress (release build, icon, splash, signing wiring and listing material done 2026-11-19 and verified on the emulator; the owner creates the upload key and uploads, see docs/release.md) | .claude/plans/mediahub-news-store-release.plan.md |
 | 7 | Profile screen | Profile tab with appearance, text size and help; account rows after ADR 0003 | in-progress (settings, help and Firebase Auth account rows built 2026-12-21; the owner creates the Firebase project and adds its config, docs/release.md section 7) | — |
+| 8 | Design restyle | Every screen but the For You feed follows the owner's design canvas (light bottom bar, 32 sp titles, pill buttons, list rows, settings cards); topic tiles keep their images in the canvas's 14 dp card | in-progress (built 2026-12-21, verified on the emulator; accent stays teal until the owner decides on the canvas's yellow, ADR 0002) | — |
 
 ## Open Questions
 - [x] The four site URLs: businessvoice.gr, startupper.gr, govnews.gr, greenbusiness.gr (2026-11-18). They share some names ("Νέα", "Ελλάδα", "Επιχειρήσεις") but their top categories are mostly layout helpers ("SLIDER", "Featured 1", "homepage slider"), so the topic picker needs curation, not raw counts.

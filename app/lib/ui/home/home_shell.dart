@@ -7,10 +7,10 @@ import '../feed/feed_screen.dart';
 import '../following/following_screen.dart';
 import '../profile/profile_screen.dart';
 import '../saved/saved_screen.dart';
-import '../theme.dart';
 
-/// Bottom bar with Home (For You), Explore, Following, Saved and Profile,
-/// dark like Flipboard's.
+/// Bottom bar with Home (For You), Explore, Following, Saved and Profile:
+/// a light bar with a hairline above and an accent mark over the active tab,
+/// as on the design canvas.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.services});
 
@@ -48,45 +48,107 @@ class _HomeShellState extends State<HomeShell> {
           ProfileScreen(services: widget.services),
         ],
       ),
-      bottomNavigationBar: NavigationBarTheme(
-        data: const NavigationBarThemeData(
-          backgroundColor: MhColors.dark,
-          indicatorColor: Colors.white24,
-          iconTheme: WidgetStatePropertyAll(IconThemeData(color: Colors.white)),
-          labelTextStyle: WidgetStatePropertyAll(
-            TextStyle(color: Colors.white, fontSize: 12),
+      bottomNavigationBar: _NavBar(
+        index: _index,
+        onSelected: (i) => setState(() => _index = i),
+      ),
+    );
+  }
+}
+
+class _NavBar extends StatelessWidget {
+  const _NavBar({required this.index, required this.onSelected});
+
+  final int index;
+  final ValueChanged<int> onSelected;
+
+  static const _tabs = [
+    (Icons.home_outlined, 'Home'),
+    (Icons.search, 'Explore'),
+    (Icons.grid_view_outlined, 'Following'),
+    (Icons.bookmark_outline, 'Saved'),
+    (Icons.person_outline, 'Profile'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surface,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: scheme.outlineVariant)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            children: [
+              for (var i = 0; i < _tabs.length; i++)
+                Expanded(
+                  child: _Tab(
+                    icon: _tabs[i].$1,
+                    label: _tabs[i].$2,
+                    active: i == index,
+                    onTap: () => onSelected(i),
+                  ),
+                ),
+            ],
           ),
         ),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Home',
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = active ? scheme.onSurface : scheme.outline;
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                width: 3,
+                color: active ? scheme.primary : Colors.transparent,
+              ),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.search),
-              selectedIcon: Icon(Icons.search),
-              label: 'Explore',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.grid_view_outlined),
-              selectedIcon: Icon(Icons.grid_view),
-              label: 'Following',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.bookmark_outline),
-              selectedIcon: Icon(Icons.bookmark),
-              label: 'Saved',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Profile',
-            ),
-          ],
+          ),
+          padding: const EdgeInsets.fromLTRB(0, 10, 0, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 24, color: color),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      fontSize: 11,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                      color: color,
+                    ),
+              ),
+            ],
+          ),
         ),
       ),
     );

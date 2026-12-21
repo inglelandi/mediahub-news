@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/topics.dart';
 import '../../services.dart';
+import '../kit.dart';
 import '../theme.dart';
 
 /// Flipboard's first-launch category picker: a grid of tiles, pick at least
-/// three, then continue. Also used from Following to add or remove topics.
+/// three, then continue. Also used from Following and Profile to add or
+/// remove topics.
 class TopicPickerScreen extends StatefulWidget {
   const TopicPickerScreen({super.key, required this.services, this.minimum = 3});
 
@@ -49,17 +51,20 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
-              child: Text(
-                firstRun ? 'What interests you?' : 'Your topics',
-                style: text.headlineMedium?.copyWith(fontSize: 29),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                'Pick at least ${widget.minimum} to continue',
-                style: text.bodyMedium,
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    firstRun ? 'What interests you?' : 'Your topics',
+                    style: text.displaySmall?.copyWith(fontSize: 30),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Pick at least ${widget.minimum} to continue',
+                    style: text.bodySmall?.copyWith(fontSize: 15),
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -75,16 +80,17 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
                     );
                   }
                   final count = _selected.length;
+                  final enough = count >= widget.minimum;
                   return Column(
                     children: [
                       Expanded(
                         child: GridView.builder(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(20),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
-                            mainAxisSpacing: 10,
-                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
                             childAspectRatio: 1.35,
                           ),
                           itemCount: popular.length,
@@ -102,18 +108,20 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
                           },
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: count >= widget.minimum
-                                ? () => _finish(popular)
-                                : null,
-                            child: Text(count >= widget.minimum
-                                ? 'Continue'
-                                : 'Pick ${widget.minimum - count} more'),
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border(
+                            top: BorderSide(
+                              color: Theme.of(context).colorScheme.outlineVariant,
+                            ),
                           ),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                        child: PrimaryButton(
+                          label: enough
+                              ? 'Continue · $count topics'
+                              : 'Pick ${widget.minimum - count} more',
+                          onPressed: enough ? () => _finish(popular) : null,
                         ),
                       ),
                     ],
@@ -129,7 +137,8 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
 }
 
 /// A topic tile with the name over the latest post's image, like Flipboard's
-/// category tiles; a colour picked from the name until the image loads.
+/// category tiles, in the canvas's 14 dp card with a sites line under the
+/// name; a colour picked from the name until the image loads.
 class TopicTile extends StatelessWidget {
   const TopicTile({
     super.key,
@@ -164,14 +173,12 @@ class TopicTile extends StatelessWidget {
       hash = (hash * 31 + unit) & 0x7fffffff;
     }
     final color = _palette[hash % _palette.length];
-    final label = Theme.of(context)
-        .textTheme
-        .headlineSmall
-        ?.copyWith(color: Colors.white);
+    final text = Theme.of(context).textTheme;
+    final sites = topic.siteCount == 1 ? '1 site' : '${topic.siteCount} sites';
     // Material, not Ink: Ink paints on the Scaffold and ignores the grid's clip.
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -196,7 +203,7 @@ class TopicTile extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.center,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Color(0xAA000000)],
+                  colors: [Colors.transparent, Color(0xBB000000)],
                 ),
               ),
             ),
@@ -204,27 +211,44 @@ class TopicTile extends StatelessWidget {
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    border: Border.all(color: MhColors.accent, width: 3),
-                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: MhColors.accent, width: 2),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
             Positioned(
-              left: 12,
-              right: 12,
+              left: 14,
+              right: 14,
               bottom: 12,
-              child: Text(
-                topic.label,
-                style: label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    topic.label,
+                    style: text.titleLarge?.copyWith(color: Colors.white),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    sites,
+                    style: text.labelMedium?.copyWith(color: Colors.white70),
+                  ),
+                ],
               ),
             ),
             if (selected)
               const Positioned(
-                top: 8,
-                right: 8,
-                child: Icon(Icons.check_circle, color: Colors.white),
+                top: 10,
+                right: 10,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.check_circle, color: MhColors.accent),
+                ),
               ),
           ],
         ),
