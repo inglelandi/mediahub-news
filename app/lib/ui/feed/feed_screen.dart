@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/feed_repository.dart';
 import '../../data/models.dart';
+import '../../data/topics.dart';
 import '../../services.dart';
+import '../following/topic_feed_screen.dart';
+import '../onboarding/topic_picker_screen.dart';
 import '../reader/reader_screen.dart';
 import '../theme.dart';
 import 'article_card.dart';
@@ -26,7 +29,11 @@ class _FeedScreenState extends State<FeedScreen> {
   static const _prefetchPagesFromEnd = 10;
 
   final _controller = PageController();
-  List<FeedPageLayout> _pages = const [];
+  List<FeedPageLayout> _stories = const [];
+
+  /// Popular topics the reader does not follow yet; For You shows a page of
+  /// them after every eight story pages, like Flipboard's topic suggestions.
+  List<MergedTopic> _suggestions = const [];
   bool _loading = true;
   bool _loadingMore = false;
   Object? _error;
@@ -34,10 +41,36 @@ class _FeedScreenState extends State<FeedScreen> {
 
   late final FeedRepository _repo = widget.services.feed(widget.query);
 
+  List<FeedPageLayout> get _pages => withTopicPages(_stories, _suggestions);
+
   @override
   void initState() {
     super.initState();
     _refresh();
+    if (widget.query.isForYou) _loadSuggestions();
+  }
+
+  Future<void> _loadSuggestions() async {
+    final List<MergedTopic> popular;
+    try {
+      popular = await widget.services.topics.popular();
+    } catch (_) {
+      return; // The feed reads fine without suggestions.
+    }
+    if (!mounted) return;
+    final followed = {for (final t in widget.query.followed) t.key};
+    // Inserting pages shifts the indices; keep the page being read in view.
+    final current =
+        _currentIndex < _stories.length ? _stories[_currentIndex] : null;
+    setState(() {
+      _suggestions = [
+        for (final t in popular)
+          if (!followed.contains(t.key)) t,
+      ];
+    });
+    if (current == null || !_controller.hasClients) return;
+    final shifted = _pages.indexOf(current);
+    if (shifted != _currentIndex) _controller.jumpToPage(shifted);
   }
 
   @override
@@ -59,7 +92,7 @@ class _FeedScreenState extends State<FeedScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _pages = packPages(_repo.items);
+        _stories = packPages(_repo.items);
         _currentIndex = 0;
       });
       if (_controller.hasClients) _controller.jumpToPage(0);
@@ -68,7 +101,7 @@ class _FeedScreenState extends State<FeedScreen> {
       if (mounted) {
         setState(() {
           _error = e;
-          _pages = const [];
+          _stories = const [];
         });
       }
     } finally {
@@ -90,7 +123,7 @@ class _FeedScreenState extends State<FeedScreen> {
       if (!mounted) return;
       if (added.isNotEmpty) {
         setState(() {
-          _pages = [..._pages, ...packPages(added, startWithCover: false)];
+          _stories = [..._stories, ...packPages(added, startWithCover: false)];
         });
       }
     } finally {
@@ -128,7 +161,11 @@ class _FeedScreenState extends State<FeedScreen> {
           itemCount: _pages.length + endPage,
           onPageChanged: _onPageChanged,
           itemBuilder: (context, index) => index < _pages.length
-              ? _FeedPage(layout: _pages[index], onOpen: _open)
+              ? _FeedPage(
+                  layout: _pages[index],
+                  services: widget.services,
+                  onOpen: _open,
+                )
               : _Message(
                   title: 'You’re all caught up',
                   detail: 'Pull down to check for new stories.',
@@ -191,15 +228,22 @@ class _FeedScreenState extends State<FeedScreen> {
 }
 
 class _FeedPage extends StatelessWidget {
-  const _FeedPage({required this.layout, required this.onOpen});
+  const _FeedPage({
+    required this.layout,
+    required this.services,
+    required this.onOpen,
+  });
 
   final FeedPageLayout layout;
+  final Services services;
   final ValueChanged<Article> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final items = layout.items;
     switch (layout.kind) {
+      case PageKind.topics:
+        return _TopicSuggestions(topics: layout.topics, services: services);
       case PageKind.cover:
         return CoverCard(article: items.first, onTap: () => onOpen(items.first));
       case PageKind.twoUp:
@@ -220,6 +264,68 @@ class _FeedPage extends StatelessWidget {
           ],
         );
     }
+  }
+}
+
+/// Popular topics the reader does not follow yet. A tile opens the topic's
+/// feed, where Follow lives; following in place would rebuild For You from
+/// the top (see HomeShell's key).
+class _TopicSuggestions extends StatelessWidget {
+  const _TopicSuggestions({required this.topics, required this.services});
+
+  final List<MergedTopic> topics;
+  final Services services;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Topics to follow', style: text.headlineMedium),
+          const SizedBox(height: 4),
+          Text(
+            'Following a topic brings its stories into your feed.',
+            style: text.bodyMedium,
+          ),
+          const SizedBox(height: 16),
+          GridView.count(
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.35,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final topic in topics)
+                TopicTile(
+                  topic: topic,
+                  image: services.topics.latestImage(topic),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          TopicFeedScreen(services: services, topic: topic),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const Spacer(),
+          Center(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => TopicPickerScreen(services: services),
+                ),
+              ),
+              child: const Text('All topics'),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

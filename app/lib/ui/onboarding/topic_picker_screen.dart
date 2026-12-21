@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/topics.dart';
@@ -92,6 +93,7 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
                             final selected = _selected.contains(topic.key);
                             return TopicTile(
                               topic: topic,
+                              image: widget.services.topics.latestImage(topic),
                               selected: selected,
                               onTap: () => setState(() => selected
                                   ? _selected.remove(topic.key)
@@ -126,18 +128,22 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
   }
 }
 
-/// A coloured topic tile with the name, like Flipboard's category tiles
-/// (photos come later, when topics have images).
+/// A topic tile with the name over the latest post's image, like Flipboard's
+/// category tiles; a colour picked from the name until the image loads.
 class TopicTile extends StatelessWidget {
   const TopicTile({
     super.key,
     required this.topic,
     required this.onTap,
+    this.image,
     this.selected = false,
   });
 
   final MergedTopic topic;
   final VoidCallback onTap;
+
+  /// Resolves to the featured image of the topic's newest post, or null.
+  final Future<Uri?>? image;
   final bool selected;
 
   static const _palette = [
@@ -170,7 +176,30 @@ class TopicTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Stack(
+          fit: StackFit.expand,
           children: [
+            FutureBuilder<Uri?>(
+              future: image,
+              builder: (context, snapshot) {
+                final url = snapshot.data;
+                if (url == null) return const SizedBox.shrink();
+                return CachedNetworkImage(
+                  imageUrl: url.toString(),
+                  fit: BoxFit.cover,
+                  fadeInDuration: const Duration(milliseconds: 150),
+                  errorWidget: (_, _, _) => const SizedBox.shrink(),
+                );
+              },
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.center,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Color(0xAA000000)],
+                ),
+              ),
+            ),
             if (selected)
               Positioned.fill(
                 child: DecoratedBox(

@@ -113,6 +113,7 @@ class TopicRepository {
   final WpApi _api;
   final List<Source> _sources;
   List<MergedTopic>? _cache;
+  final _images = <String, Future<Uri?>>{};
 
   Future<List<MergedTopic>> popular({bool refresh = false}) async {
     final cached = _cache;
@@ -137,6 +138,31 @@ class TopicRepository {
       if (t.key == key) return t;
     }
     return MergedTopic(kind: kind, name: topic.name, termIds: {source.id: topic.id});
+  }
+
+  /// The featured image of the topic's newest post, for its tile; null when
+  /// no site has one. Fetched once per topic per app run.
+  Future<Uri?> latestImage(MergedTopic topic) =>
+      _images.putIfAbsent(topic.key, () => _loadImage(topic));
+
+  Future<Uri?> _loadImage(MergedTopic topic) async {
+    for (final source in _sources) {
+      final id = topic.termIds[source.id];
+      if (id == null) continue;
+      try {
+        final posts = await _api.posts(
+          source,
+          perPage: 1,
+          categories: topic.kind == TopicKind.category ? [id] : const [],
+          tags: topic.kind == TopicKind.tag ? [id] : const [],
+        );
+        final url = posts.firstOrNull?.imageUrl;
+        if (url != null) return url;
+      } on WpApiException {
+        // Try the next site.
+      }
+    }
+    return null;
   }
 
   Future<List<Topic>> _orEmpty(Future<List<Topic>> Function() load) async {
