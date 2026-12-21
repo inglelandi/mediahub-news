@@ -17,6 +17,7 @@ class Prefs extends ChangeNotifier {
   static const _onboardedKey = 'onboarded';
   static const _bookmarksKey = 'bookmarks';
   static const _themeKey = 'theme_mode';
+  static const _textSizeKey = 'text_size';
 
   final SharedPreferences _store;
   final List<MergedTopic> _followed;
@@ -103,6 +104,15 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
+  TextSize get textSize =>
+      TextSize.values.asNameMap()[_store.getString(_textSizeKey)] ??
+      TextSize.normal;
+
+  Future<void> setTextSize(TextSize size) async {
+    await _store.setString(_textSizeKey, size.name);
+    notifyListeners();
+  }
+
   Future<void> _save() async {
     await _store.setString(
       _followedKey,
@@ -110,4 +120,17 @@ class Prefs extends ChangeNotifier {
     );
     notifyListeners();
   }
+}
+
+/// The reader's text size, multiplied with the system font-size setting.
+enum TextSize {
+  small(0.85, 'Small'),
+  normal(1.0, 'Default'),
+  large(1.15, 'Large'),
+  larger(1.3, 'Larger');
+
+  const TextSize(this.factor, this.label);
+
+  final double factor;
+  final String label;
 }

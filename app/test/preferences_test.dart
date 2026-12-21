@@ -96,4 +96,15 @@ void main() {
     await prefs.setThemeMode(ThemeMode.dark);
     expect((await Prefs.load(sources)).themeMode, ThemeMode.dark);
   });
+
+  test('text size defaults to normal, persists and notifies', () async {
+    final prefs = await Prefs.load(sources);
+    expect(prefs.textSize, TextSize.normal);
+    expect(TextSize.normal.factor, 1.0);
+    var notified = 0;
+    prefs.addListener(() => notified++);
+    await prefs.setTextSize(TextSize.larger);
+    expect(notified, 1);
+    expect((await Prefs.load(sources)).textSize, TextSize.larger);
+  });
 }

@@ -45,6 +45,17 @@ class MediahubApp extends StatelessWidget {
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: prefs.themeMode,
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          return MediaQuery(
+            data: mq.copyWith(
+              textScaler: TextScaler.linear(
+                mq.textScaler.scale(1) * prefs.textSize.factor,
+              ),
+            ),
+            child: child!,
+          );
+        },
         home: prefs.onboarded
             ? HomeShell(services: services)
             : TopicPickerScreen(services: services),

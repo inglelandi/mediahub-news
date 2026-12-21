@@ -99,10 +99,13 @@ class PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    // Fewer title lines as the text grows, so a two-up card's body still
+    // fits its share of the page at the Larger text size.
+    final scale = MediaQuery.textScalerOf(context).scale(1);
     final title = Text(
       article.title,
       style: compact ? text.headlineSmall : text.headlineMedium,
-      maxLines: compact ? 3 : 4,
+      maxLines: ((compact ? 3 : 4) / scale).floor().clamp(2, 4),
       overflow: TextOverflow.ellipsis,
     );
     final body = Padding(
