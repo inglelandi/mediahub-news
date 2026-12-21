@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +18,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await Prefs.load(sources);
   final api = WpApi(http.Client());
+  FirebaseAuth? auth;
+  try {
+    await Firebase.initializeApp();
+    auth = FirebaseAuth.instance;
+  } catch (e) {
+    // No google-services.json yet (docs/release.md section 7): the account
+    // rows show as unavailable and the rest of the app runs as before.
+    debugPrint('Firebase not configured: $e');
+  }
   runApp(
     MediahubApp(
       services: Services(
@@ -24,6 +35,7 @@ Future<void> main() async {
         topics: TopicRepository(api, sources),
         sources: sources,
         feedCache: FeedCache(await SharedPreferences.getInstance(), sources),
+        auth: auth,
       ),
     ),
   );

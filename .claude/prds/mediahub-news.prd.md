@@ -37,7 +37,7 @@ to be set once the sites' current mobile metrics are known**.
 - Article reader: hero image, title, source, author, date, body HTML, share, "open on site".
 - Bookmarks stored on the device; last loaded feed readable offline.
 - WordPress bridge plugin installed on each site so one request returns a complete card.
-- Profile tab: light/dark/system appearance, text size (small to larger, applied to cards and reader), Help (version, sources, contact, privacy policy). Account rows (create account, log out, delete account) once the backend question is decided (ADR 0003).
+- Profile tab: light/dark/system appearance, text size (small to larger, applied to cards and reader), Help (version, sources, contact, privacy policy). Account rows (sign in or create account, log out, delete account) on Firebase Authentication with e-mail and password (ADR 0003); an account is an identity only, sync is a later decision.
 
 **Out of scope**
 - Accounts, sync, likes, comments, user magazines — needs a backend; revisit after MVP.
@@ -54,7 +54,7 @@ to be set once the sites' current mobile metrics are known**.
 | 4 | Explore and search | Popular categories/tags and cross-site search | complete (2026-11-18, verified on the emulator) | .claude/plans/mediahub-news-explore.plan.md |
 | 5 | Flipboard feel | Page flip animation, cover story, offline cache, dark mode | complete (2026-11-18, verified on the emulator) | .claude/plans/mediahub-news-flipboard-feel.plan.md |
 | 6 | Store release | Signed build in the store(s) with listing assets | in-progress (release build, icon, splash, signing wiring and listing material done 2026-11-19 and verified on the emulator; the owner creates the upload key and uploads, see docs/release.md) | .claude/plans/mediahub-news-store-release.plan.md |
-| 7 | Profile screen | Profile tab with appearance, text size and help; account rows after ADR 0003 | in-progress (settings and help built 2026-12-21; accounts pending the owner's backend decision) | — |
+| 7 | Profile screen | Profile tab with appearance, text size and help; account rows after ADR 0003 | in-progress (settings, help and Firebase Auth account rows built 2026-12-21; the owner creates the Firebase project and adds its config, docs/release.md section 7) | — |
 
 ## Open Questions
 - [x] The four site URLs: businessvoice.gr, startupper.gr, govnews.gr, greenbusiness.gr (2026-11-18). They share some names ("Νέα", "Ελλάδα", "Επιχειρήσεις") but their top categories are mostly layout helpers ("SLIDER", "Featured 1", "homepage slider"), so the topic picker needs curation, not raw counts.
@@ -62,7 +62,7 @@ to be set once the sites' current mobile metrics are known**.
 - [ ] App language(s): the sites' language(s) only, or also English UI?
 - [ ] Should "popular" ever mean most-read (needs view tracking) rather than most posts?
 - [ ] Brand: logo, accent colour, app icon for "Mediahub News".
-- [ ] Any need for accounts later (sync bookmarks across devices)? Affects the data model now.
+- [x] Accounts: Firebase Authentication, e-mail and password (decided 2026-12-21, docs/adr/0003). What an account syncs is still open.
 
 ## Risks
 | Risk | Likelihood | Impact | Mitigation |
