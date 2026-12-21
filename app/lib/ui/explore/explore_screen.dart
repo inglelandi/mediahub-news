@@ -4,8 +4,8 @@ import '../../data/feed_repository.dart';
 import '../../data/models.dart';
 import '../../data/topics.dart';
 import '../../services.dart';
-import '../feed/article_card.dart';
 import '../following/topic_feed_screen.dart';
+import '../kit.dart';
 import '../onboarding/topic_picker_screen.dart';
 import '../reader/reader_screen.dart';
 
@@ -71,49 +71,51 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final results = _results;
     final loading = _loading;
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        titleSpacing: 16,
-        title: TextField(
-          controller: _controller,
-          textInputAction: TextInputAction.search,
-          onSubmitted: _search,
-          decoration: InputDecoration(
-            hintText: 'Search stories and topics',
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: _query.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () {
-                      _controller.clear();
-                      _search('');
-                    },
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const ScreenTitle('Explore'),
+                  const SizedBox(height: 14),
+                  SearchField(
+                    controller: _controller,
+                    hint: 'Search stories and topics',
+                    onSubmitted: _search,
+                    onClear: _query.isEmpty
+                        ? null
+                        : () {
+                            _controller.clear();
+                            _search('');
+                          },
                   ),
-            filled: true,
-            isDense: true,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(24),
-              borderSide: BorderSide.none,
+                ],
+              ),
             ),
-          ),
+            Expanded(
+              child: results == null || loading == null
+                  ? _PopularTopics(
+                      popular: _popular,
+                      latestImage: widget.services.topics.latestImage,
+                      onOpen: _openTopic,
+                    )
+                  : _SearchResults(
+                      key: ValueKey(_query),
+                      query: _query,
+                      repository: results,
+                      loading: loading,
+                      popular: _popular,
+                      onOpenTopic: _openTopic,
+                      onOpenArticle: _openArticle,
+                    ),
+            ),
+          ],
         ),
       ),
-      body: results == null || loading == null
-          ? _PopularTopics(
-              popular: _popular,
-              latestImage: widget.services.topics.latestImage,
-              onOpen: _openTopic,
-            )
-          : _SearchResults(
-              key: ValueKey(_query),
-              query: _query,
-              repository: results,
-              loading: loading,
-              popular: _popular,
-              onOpenTopic: _openTopic,
-              onOpenArticle: _openArticle,
-            ),
     );
   }
 }
@@ -145,20 +147,17 @@ class _PopularTopics extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                'Popular topics',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
+            const SectionLabel(
+              'Popular topics',
+              padding: EdgeInsets.fromLTRB(20, 22, 20, 4),
             ),
             Expanded(
               child: GridView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
                   childAspectRatio: 1.35,
                 ),
                 itemCount: topics.length,
@@ -210,6 +209,7 @@ class _SearchResultsState extends State<_SearchResults> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final line = Theme.of(context).colorScheme.outlineVariant;
     final needle = widget.query.toLowerCase();
     return FutureBuilder<void>(
       future: widget.loading,
@@ -227,17 +227,18 @@ class _SearchResultsState extends State<_SearchResults> {
                 if (t.name.toLowerCase().contains(needle)) t,
             ].take(8).toList();
             return ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               children: [
                 if (topics.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
                     child: Wrap(
                       spacing: 8,
-                      runSpacing: 4,
+                      runSpacing: 8,
                       children: [
                         for (final t in topics)
-                          ActionChip(
-                            label: Text(t.label),
+                          TopicChip(
+                            label: t.label,
                             onPressed: () => widget.onOpenTopic(t),
                           ),
                       ],
@@ -245,21 +246,20 @@ class _SearchResultsState extends State<_SearchResults> {
                   ),
                 if (stories.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Text(
                       repo.errors.isNotEmpty
                           ? 'Couldn’t search: ${repo.errors.values.first}'
                           : 'No stories for “${widget.query}”',
-                      style: text.bodyMedium,
+                      style: text.bodySmall,
                     ),
                   ),
                 for (final article in stories) ...[
-                  PostCard(
+                  Divider(height: 1, color: line),
+                  StoryRow(
                     article: article,
-                    compact: true,
                     onTap: () => widget.onOpenArticle(article),
                   ),
-                  const Divider(height: 1),
                 ],
                 if (repo.hasMore && stories.isNotEmpty)
                   Padding(
@@ -267,10 +267,7 @@ class _SearchResultsState extends State<_SearchResults> {
                     child: Center(
                       child: _loadingMore
                           ? const CircularProgressIndicator()
-                          : TextButton(
-                              onPressed: _more,
-                              child: const Text('More results'),
-                            ),
+                          : PillButton(label: 'More results', onPressed: _more),
                     ),
                   ),
               ],

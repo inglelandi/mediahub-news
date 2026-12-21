@@ -88,11 +88,12 @@ class Prefs extends ChangeNotifier {
   }
 
   Future<void> _saveBookmarks() async {
+    // Notify before the write so a swiped-away row leaves the tree at once.
+    notifyListeners();
     await _store.setString(
       _bookmarksKey,
       jsonEncode(encodeArticles(_bookmarks)),
     );
-    notifyListeners();
   }
 
   ThemeMode get themeMode =>

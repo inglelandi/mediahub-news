@@ -4,14 +4,15 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models.dart';
+import '../../data/preferences.dart';
 import '../../data/topics.dart';
 import '../../services.dart';
 import '../feed/article_card.dart';
 import '../following/topic_feed_screen.dart';
+import '../kit.dart';
 
-/// The article: hero image, title, publisher and author, topic chips, then
-/// the WordPress body rendered natively, with share and "Open on site" as
-/// the fallback.
+/// The article: source line, title, byline, image, the WordPress body
+/// rendered natively, topic chips, then "Open on site" as the fallback.
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({super.key, required this.article, required this.services});
 
@@ -56,9 +57,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  static const _months = [
+    'January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December',
+  ];
+
+  /// "21 December 2026, 09:40" in local time.
+  static String _date(DateTime date) {
+    final d = date.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.day} ${_months[d.month - 1]} ${d.year}, '
+        '${two(d.hour)}:${two(d.minute)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final article = widget.article;
+    final prefs = widget.services.prefs;
     final text = Theme.of(context).textTheme;
     final chips = [
       for (final c in article.categories)
@@ -66,116 +81,175 @@ class _ReaderScreenState extends State<ReaderScreen> {
       for (final t in article.tags)
         if (!isBlockedTopic(t.name)) (TopicKind.tag, t),
     ].take(6).toList();
+    final category = chips.firstOrNull?.$2.name;
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        actions: [
-          ListenableBuilder(
-            listenable: widget.services.prefs,
-            builder: (context, _) {
-              final prefs = widget.services.prefs;
-              final saved = prefs.isBookmarked(article.key);
-              return IconButton(
-                tooltip: saved ? 'Remove bookmark' : 'Bookmark',
-                icon: Icon(saved ? Icons.bookmark : Icons.bookmark_outline),
-                onPressed: () => prefs.toggleBookmark(_article),
-              );
-            },
-          ),
-          IconButton(
-            tooltip: 'Share',
-            icon: const Icon(Icons.share_outlined),
-            onPressed: _share,
-          ),
-          IconButton(
-            tooltip: 'Open on site',
-            icon: const Icon(Icons.open_in_browser),
-            onPressed: _openOnSite,
-          ),
-        ],
-      ),
-      body: FutureBuilder<Article>(
-        future: _full,
-        builder: (context, snapshot) {
-          final full = snapshot.data;
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 32),
-            children: [
-              if (article.hasImage)
-                AspectRatio(
-                  aspectRatio: article.imageAspect.clamp(0.75, 2.0),
-                  child: ArticleImage(article: article),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      article.title,
-                      style: text.headlineMedium?.copyWith(fontSize: 29),
-                    ),
-                    const SizedBox(height: 12),
-                    PublisherLine(article: article),
-                    if (article.authorName != null) ...[
-                      const SizedBox(height: 4),
-                      Text('By ${article.authorName}', style: text.labelSmall),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 8, 4),
+              child: Row(
+                children: [
+                  const BackChevron(),
+                  const Spacer(),
+                  PopupMenuButton<TextSize>(
+                    tooltip: 'Text size',
+                    onSelected: prefs.setTextSize,
+                    itemBuilder: (_) => [
+                      for (final size in TextSize.values)
+                        CheckedPopupMenuItem(
+                          value: size,
+                          checked: prefs.textSize == size,
+                          child: Text(size.label),
+                        ),
                     ],
-                    if (chips.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Wrap(
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Center(
+                        child: Text(
+                          'Aa',
+                          style: text.bodyLarge?.copyWith(height: 1),
+                        ),
+                      ),
+                    ),
+                  ),
+                  ListenableBuilder(
+                    listenable: prefs,
+                    builder: (context, _) {
+                      final saved = prefs.isBookmarked(article.key);
+                      return IconButton(
+                        tooltip: saved ? 'Remove bookmark' : 'Bookmark',
+                        icon: Icon(
+                          saved ? Icons.bookmark : Icons.bookmark_outline,
+                        ),
+                        onPressed: () => prefs.toggleBookmark(_article),
+                      );
+                    },
+                  ),
+                  IconButton(
+                    tooltip: 'Share',
+                    icon: const Icon(Icons.ios_share),
+                    onPressed: _share,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: FutureBuilder<Article>(
+                future: _full,
+                builder: (context, snapshot) {
+                  final full = snapshot.data;
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                    children: [
+                      Row(
+                        children: [
+                          SourceMark(article.source),
+                          const SizedBox(width: 6),
+                          Text(
+                            article.source.name,
+                            style: text.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: text.titleMedium?.color,
+                            ),
+                          ),
+                          if (category != null)
+                            Flexible(
+                              child: Text(
+                                ' · $category',
+                                style: text.labelMedium,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(article.title, style: text.headlineLarge),
+                      const SizedBox(height: 14),
+                      if (article.authorName != null)
+                        Text(
+                          article.authorName!,
+                          style: text.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: text.titleMedium?.color,
+                          ),
+                        ),
+                      Text(_date(article.date), style: text.bodySmall),
+                      if (article.hasImage) ...[
+                        const SizedBox(height: 14),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: AspectRatio(
+                            aspectRatio: article.imageAspect.clamp(0.75, 2.0),
+                            child: ArticleImage(article: article),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      if (full != null)
+                        HtmlWidget(
+                          full.bodyHtml ?? '',
+                          textStyle: text.bodyLarge,
+                          onTapUrl: (url) async {
+                            final uri = Uri.tryParse(url);
+                            if (uri == null) return false;
+                            return launchUrl(
+                              uri,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          },
+                        )
+                      else if (snapshot.hasError)
+                        _Fallback(
+                          message: 'Couldn’t load the article here.',
+                          onOpen: _openOnSite,
+                        )
+                      else
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 48),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                      if (chips.isNotEmpty) ...[
+                        const SectionLabel(
+                          'Topics',
+                          padding: EdgeInsets.fromLTRB(0, 24, 0, 10),
+                        ),
+                        Wrap(
                           spacing: 8,
-                          runSpacing: 4,
+                          runSpacing: 8,
                           children: [
                             for (final (kind, topic) in chips)
-                              ActionChip(
-                                label: Text(kind == TopicKind.tag
+                              TopicChip(
+                                label: kind == TopicKind.tag
                                     ? '#${topic.name}'
-                                    : topic.name),
+                                    : topic.name,
                                 onPressed: () => _openTopic(kind, topic),
                               ),
                           ],
                         ),
-                      ),
-                    const Divider(height: 32),
-                    if (full != null)
-                      HtmlWidget(
-                        full.bodyHtml ?? '',
-                        textStyle: text.bodyLarge,
-                        onTapUrl: (url) async {
-                          final uri = Uri.tryParse(url);
-                          if (uri == null) return false;
-                          return launchUrl(
-                            uri,
-                            mode: LaunchMode.externalApplication,
-                          );
-                        },
-                      )
-                    else if (snapshot.hasError)
-                      _Fallback(
-                        message: 'Couldn’t load the article here.',
-                        onOpen: _openOnSite,
-                      )
-                    else
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 48),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
-                    if (full != null) ...[
-                      const SizedBox(height: 24),
-                      OutlinedButton.icon(
-                        onPressed: _openOnSite,
-                        icon: const Icon(Icons.open_in_new),
-                        label: Text('Open on ${article.source.name}'),
-                      ),
+                      ],
+                      // Also while the body loads; the error branch has its own.
+                      if (!snapshot.hasError) ...[
+                        const SizedBox(height: 24),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: PillButton(
+                            label: 'Open on ${article.source.name}',
+                            icon: Icons.open_in_new,
+                            height: 40,
+                            onPressed: _openOnSite,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
+                  );
+                },
               ),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -192,12 +266,14 @@ class _Fallback extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(message, style: Theme.of(context).textTheme.bodyMedium),
+        Text(message, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 12),
-        FilledButton.icon(
+        PillButton(
+          label: 'Open on site',
+          icon: Icons.open_in_new,
+          filled: true,
+          height: 40,
           onPressed: onOpen,
-          icon: const Icon(Icons.open_in_new),
-          label: const Text('Open on site'),
         ),
       ],
     );

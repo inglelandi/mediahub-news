@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/models.dart';
 import '../../services.dart';
 import '../feed/article_card.dart';
+import '../kit.dart';
 import '../reader/reader_screen.dart';
+import '../theme.dart';
 
 /// Stories the reader bookmarked, newest first, readable offline once their
-/// body has loaded.
+/// body has loaded; swipe a row left to remove it.
 class SavedScreen extends StatelessWidget {
   const SavedScreen({super.key, required this.services});
 
@@ -23,37 +25,139 @@ class SavedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prefs = services.prefs;
+    final text = Theme.of(context).textTheme;
+    final line = Theme.of(context).colorScheme.outlineVariant;
     return ListenableBuilder(
       listenable: prefs,
       builder: (context, _) {
         final saved = prefs.bookmarks;
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Saved'),
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          ),
-          body: saved.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(
-                      'Tap the bookmark on a story to keep it here',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                      textAlign: TextAlign.center,
+          body: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                  child: ScreenTitle(
+                    'Saved',
+                    trailing: Text(
+                      '${saved.length} saved',
+                      style: text.bodySmall,
                     ),
                   ),
-                )
-              : ListView.separated(
-                  itemCount: saved.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) => PostCard(
-                    article: saved[i],
-                    compact: true,
-                    onTap: () => _open(context, saved[i]),
-                  ),
                 ),
+                Expanded(
+                  child: saved.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Text(
+                              'Tap the bookmark on a story to keep it here',
+                              style: text.titleLarge,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        )
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                          children: [
+                            for (final article in saved)
+                              Dismissible(
+                                key: ValueKey(article.key),
+                                direction: DismissDirection.endToStart,
+                                background: const _RemoveBackground(),
+                                onDismissed: (_) =>
+                                    prefs.toggleBookmark(article),
+                                child: Column(
+                                  children: [
+                                    StoryRow(
+                                      article: article,
+                                      leadingThumb: true,
+                                      meta: _Meta(article: article),
+                                      onTap: () => _open(context, article),
+                                    ),
+                                    Divider(height: 1, color: line),
+                                  ],
+                                ),
+                              ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.arrow_back,
+                                    size: 16,
+                                    color: text.bodySmall?.color,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Swipe to remove · available offline',
+                                    style: text.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+          ),
         );
       },
+    );
+  }
+}
+
+/// "Offline" once the body is cached, else the relative time.
+class _Meta extends StatelessWidget {
+  const _Meta({required this.article});
+
+  final Article article;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelMedium;
+    final offline = article.bodyHtml != null;
+    return Row(
+      children: [
+        Icon(
+          offline ? Icons.download_done : Icons.schedule,
+          size: 14,
+          color: style?.color,
+        ),
+        const SizedBox(width: 6),
+        Text(offline ? 'Offline' : timeAgo(article.date), style: style),
+      ],
+    );
+  }
+}
+
+class _RemoveBackground extends StatelessWidget {
+  const _RemoveBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: MhColors.remove,
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.symmetric(horizontal: 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.delete_outline, color: Colors.white, size: 20),
+          const SizedBox(height: 4),
+          Text(
+            'Remove',
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                ),
+          ),
+        ],
+      ),
     );
   }
 }
