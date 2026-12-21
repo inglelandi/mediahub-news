@@ -135,3 +135,31 @@ first iOS build.
 5. Rebuild. Sign in or create account, log out and delete account then work on the device.
 6. Before release, update `docs/store/privacy-policy.md`, the Play data-safety answers and the
    "No account" line of the listing: the app now stores the reader's e-mail address in Firebase.
+
+## 8. GitHub Releases from CI
+
+`.github/workflows/release.yml` runs after every merge to `main` (and from the Actions tab's
+"Run workflow" button). It builds the release APK and AAB and publishes both as downloadable
+files on a GitHub Release tagged `v<pubspec version>-<run number>`, for example `v1.0.0-12`,
+with notes generated from the merged pull requests. The run number also becomes the build's
+version code, so every release can be uploaded to Play without editing `pubspec.yaml`.
+
+Without secrets the files are signed with the debug key: good for installing on a phone, not
+for Play. To sign with your upload key, add four repository secrets under *Settings → Secrets
+and variables → Actions*:
+
+| Secret | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | the keystore file as one base64 line (command below) |
+| `ANDROID_KEYSTORE_PASSWORD` | its keystore password |
+| `ANDROID_KEY_ALIAS` | `upload` |
+| `ANDROID_KEY_PASSWORD` | the key password |
+
+The base64 line, in PowerShell (it lands on the clipboard; paste it into the secret):
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\mediahub-upload-keystore.jks")) | Set-Clipboard
+```
+
+The workflow writes the keystore and `key.properties` only inside the runner and deletes them
+at the end of the job; nothing is committed.
