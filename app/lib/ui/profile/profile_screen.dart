@@ -33,7 +33,7 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const ScreenTitle('Profile'),
+                    const ScreenTitle('Profile', trailing: BrandLogo()),
                     const SizedBox(height: 4),
                     Text(
                       'Settings are kept on this device.',

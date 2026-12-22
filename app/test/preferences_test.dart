@@ -12,13 +12,13 @@ void main() {
   const politics = MergedTopic(
     kind: TopicKind.category,
     name: 'Πολιτική',
-    termIds: {'a': 3, 'b': 5},
+    termIds: {'a': [3], 'b': [5]},
     count: 150,
   );
   const startups = MergedTopic(
     kind: TopicKind.tag,
     name: 'Startups',
-    termIds: {'c': 9},
+    termIds: {'c': [9]},
   );
   final sources = [
     Source(id: 'a', name: 'A', baseUrl: Uri.parse('https://a.test')),
@@ -47,7 +47,7 @@ void main() {
     final reloaded = await Prefs.load(sources);
     expect(reloaded.onboarded, isTrue);
     expect(reloaded.followed.map((t) => t.name), ['Πολιτική', 'Startups']);
-    expect(reloaded.followed.first.termIds, {'a': 3, 'b': 5});
+    expect(reloaded.followed.first.termIds, {'a': [3], 'b': [5]});
 
     await reloaded.unfollow(politics.key);
     expect(reloaded.isFollowed(politics.key), isFalse);

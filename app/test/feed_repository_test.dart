@@ -173,7 +173,7 @@ void rankingTests() {
   const politics = MergedTopic(
     kind: TopicKind.category,
     name: 'Πολιτική',
-    termIds: {'a': 7},
+    termIds: {'a': [7]},
   );
   String post(int id, String time, {String? category}) => jsonEncode({
         'id': id,
@@ -219,7 +219,7 @@ void rankingTests() {
           excerpt: '',
           categories: categories,
         );
-    final followed = {politics.key};
+    const followed = [politics];
     const tagged = Topic(id: 7, name: 'Πολιτική', slug: 'p');
     expect(FeedRepository.relevance(at(0, categories: [tagged]), followed), 2);
     expect(FeedRepository.relevance(at(0), followed), 1);

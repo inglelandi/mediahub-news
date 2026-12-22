@@ -1,5 +1,6 @@
 import '../sources.dart';
 import 'models.dart';
+import 'sections.dart';
 import 'wp_api.dart';
 
 enum TopicKind { category, tag }
@@ -32,8 +33,9 @@ class MergedTopic {
   final TopicKind kind;
   final String name;
 
-  /// Site id to term id on that site.
-  final Map<String, int> termIds;
+  /// Site id to the term ids on that site: one for a merged name, several for
+  /// a curated section (sections.dart).
+  final Map<String, List<int>> termIds;
 
   /// Total posts across the sites that have it.
   final int count;
@@ -54,7 +56,13 @@ class MergedTopic {
         name: json['name'] as String,
         termIds: {
           for (final e in (json['termIds'] as Map).entries)
-            e.key as String: (e.value as num).toInt(),
+            // One number per site until 2026-12-22, a list since.
+            e.key as String: switch (e.value) {
+              final List<dynamic> ids => [
+                  for (final id in ids) (id as num).toInt(),
+                ],
+              final id => [(id as num).toInt()],
+            },
         },
         count: (json['count'] as num?)?.toInt() ?? 0,
       );
@@ -63,7 +71,7 @@ class MergedTopic {
 /// Merges per-site term lists by name, drops layout helpers, and orders
 /// categories first, then topics shared by more sites, then by post count.
 List<MergedTopic> mergeTopics(Map<String, Map<TopicKind, List<Topic>>> perSite) {
-  final ids = <String, Map<String, int>>{};
+  final ids = <String, Map<String, List<int>>>{};
   final counts = <String, int>{};
   final names = <String, String>{};
   final kinds = <String, TopicKind>{};
@@ -72,7 +80,7 @@ List<MergedTopic> mergeTopics(Map<String, Map<TopicKind, List<Topic>>> perSite) 
       for (final topic in kind.value) {
         if (topic.name.isEmpty || isBlockedTopic(topic.name)) continue;
         final key = topicKey(kind.key, topic.name);
-        ids.putIfAbsent(key, () => {})[site.key] = topic.id;
+        ids.putIfAbsent(key, () => {})[site.key] = [topic.id];
         counts[key] = (counts[key] ?? 0) + topic.count;
         names.putIfAbsent(key, () => topic.name);
         kinds[key] = kind.key;
@@ -106,7 +114,8 @@ List<MergedTopic> mergeTopics(Map<String, Map<TopicKind, List<Topic>>> perSite) 
   return merged;
 }
 
-/// Loads the popular topics of all sites once per app run.
+/// The curated sections first, then the popular topics of all sites, loaded
+/// once per app run.
 class TopicRepository {
   TopicRepository(this._api, this._sources);
 
@@ -127,7 +136,18 @@ class TopicRepository {
             await _orEmpty(() => _api.terms(source, tags: true, perPage: 50)),
       };
     }));
-    return _cache = mergeTopics(perSite);
+    final siteIds = {for (final s in _sources) s.id};
+    final curated = [
+      for (final s in sections)
+        if (s.termIds.keys.any(siteIds.contains)) s,
+    ];
+    final keys = {for (final s in curated) s.key};
+    return _cache = [
+      ...curated,
+      // A section replaces the plain category of the same name.
+      for (final t in mergeTopics(perSite))
+        if (!keys.contains(t.key)) t,
+    ];
   }
 
   /// The merged topic for a card's category or tag when it is among the
@@ -137,7 +157,9 @@ class TopicRepository {
     for (final t in _cache ?? const <MergedTopic>[]) {
       if (t.key == key) return t;
     }
-    return MergedTopic(kind: kind, name: topic.name, termIds: {source.id: topic.id});
+    return MergedTopic(kind: kind, name: topic.name, termIds: {
+      source.id: [topic.id],
+    });
   }
 
   /// The featured image of the topic's newest post, for its tile; null when
@@ -147,14 +169,14 @@ class TopicRepository {
 
   Future<Uri?> _loadImage(MergedTopic topic) async {
     for (final source in _sources) {
-      final id = topic.termIds[source.id];
-      if (id == null) continue;
+      final ids = topic.termIds[source.id];
+      if (ids == null) continue;
       try {
         final posts = await _api.posts(
           source,
           perPage: 1,
-          categories: topic.kind == TopicKind.category ? [id] : const [],
-          tags: topic.kind == TopicKind.tag ? [id] : const [],
+          categories: topic.kind == TopicKind.category ? ids : const [],
+          tags: topic.kind == TopicKind.tag ? ids : const [],
         );
         final url = posts.firstOrNull?.imageUrl;
         if (url != null) return url;
