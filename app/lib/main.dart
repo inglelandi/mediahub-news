@@ -11,7 +11,7 @@ import 'data/wp_api.dart';
 import 'services.dart';
 import 'sources.dart';
 import 'ui/home/home_shell.dart';
-import 'ui/onboarding/topic_picker_screen.dart';
+import 'ui/onboarding/role_step_screen.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -70,7 +70,7 @@ class MediahubApp extends StatelessWidget {
         },
         home: prefs.onboarded
             ? HomeShell(services: services)
-            : TopicPickerScreen(services: services),
+            : RoleStepScreen(services: services),
       ),
     );
   }
