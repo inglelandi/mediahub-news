@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 /// Vertical pager that moves between pages like cards landing on a stack:
@@ -77,51 +75,57 @@ class _StackedPage extends StatelessWidget {
             : controller.initialPage.toDouble();
         // How far the pager has moved past this page towards the next one.
         final t = page - index;
-        final resting = t.abs() < 0.002;
-        final rubberBanding =
-            (t < 0 && index == 0) || (t > 0 && index == itemCount - 1);
-        if (resting ||
-            rubberBanding ||
-            MediaQuery.disableAnimationsOf(context)) {
-          return child!;
-        }
-        // Once the move is over the page left behind sits a screen or more
-        // back; pinning it into view would paint it under the new top card.
-        if (t >= 1) return Offstage(child: child);
-        if (t > 0) {
-          final p = math.min(t, 1.0);
-          return Transform.translate(
+        final flat = (t < 0 && index == 0) ||
+            (t > 0 && index == itemCount - 1) ||
+            MediaQuery.disableAnimationsOf(context);
+        // Progress as the card underneath, and as the card on top.
+        final under = flat ? 0.0 : t.clamp(0.0, 1.0);
+        final over = flat ? 0.0 : (-t).clamp(0.0, 1.0);
+        final corners = BorderRadius.vertical(top: Radius.circular(20 * over));
+        // Keep the same widgets in every state: swapping wrappers would
+        // recreate the page mid-move and make its images blink.
+        return Offstage(
+          // Once the move is over the page left behind sits a screen or more
+          // back; pinning it into view would paint it under the new top card.
+          offstage: t >= 1,
+          child: Transform.translate(
             // Cancel the pager's scroll so the card underneath stays put.
-            offset: Offset(0, t * height),
+            offset: Offset(0, under * height),
             child: Transform.scale(
-              scale: 1 - 0.06 * p,
+              scale: 1 - 0.06 * under,
               child: DecoratedBox(
-                position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.35 * p),
+                  // Pages paint no background of their own; the top card
+                  // needs one until it lands, or the card underneath shows
+                  // through in the last frames.
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  borderRadius: corners,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.35 * over),
+                      blurRadius: 24,
+                      offset: const Offset(0, -8),
+                    ),
+                  ],
                 ),
-                child: child,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.35 * under),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: corners,
+                    // Tap ripples draw on the nearest Material; without one
+                    // here the background above would cover them.
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: child,
+                    ),
+                  ),
+                ),
               ),
             ),
-          );
-        }
-        final p = math.min(-t, 1.0);
-        final corners = BorderRadius.vertical(top: Radius.circular(20 * p));
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            // Pages paint no background of their own; the top card needs
-            // one to cover the card underneath.
-            color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: corners,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35 * p),
-                blurRadius: 24,
-                offset: const Offset(0, -8),
-              ),
-            ],
           ),
-          child: ClipRRect(borderRadius: corners, child: child),
         );
       },
     );
