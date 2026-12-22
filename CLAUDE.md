@@ -12,7 +12,7 @@
 - **Languages:** content is Greek; app UI strings are English for now (TBD whether the UI should be Greek, English or both). Fonts must cover Greek: Fira Sans Condensed + Source Serif 4
 - **Design references:** Flipboard for Android 4.3.68, analysed in `docs/flipboard-reference.md` (observed layouts, tokens, fetch numbers)
 
-Decided 2026-11-19 (`docs/adr/0002`): application ID `com.mediahubnews.app` on both platforms, accent petrol teal `#0E7C86`, icon an M built from four bars, source `app/assets/brand/icon.svg`. Still unknown: the UI language. The sites' most-used categories include layout helpers such as "Νέα", "SLIDER", "Featured 1" and "homepage slider"; the topic picker (milestone 3) needs a blocklist or an editor-curated list rather than raw `orderby=count`. iOS builds need a Mac or a macOS CI runner.
+Decided 2026-11-19 (`docs/adr/0002`): application ID `com.mediahubnews.app` on both platforms, brand colour petrol teal `#0E7C86` (icon, splash, feed source mark), icon an M built from four bars, source `app/assets/brand/icon.svg`; amended 2026-12-22: control accent yellow `#FFCC00` (`MhColors.highlight`) on the active tab and selected states outside the feed. Still unknown: the UI language. The sites' most-used categories include layout helpers such as "Νέα", "SLIDER", "Featured 1" and "homepage slider"; the topic picker (milestone 3) needs a blocklist or an editor-curated list rather than raw `orderby=count`. iOS builds need a Mac or a macOS CI runner.
 
 ## Repo layout
 

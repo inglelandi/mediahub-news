@@ -1,7 +1,7 @@
 # ADR-0002: Application ID `com.mediahubnews.app` and petrol-teal brand colour
 
 **Date**: 2026-11-19
-**Status**: accepted
+**Status**: accepted, amended 2026-12-22 (control accent)
 **Deciders**: project owner (chose both from the options offered), Claude (proposed the options)
 
 ## Context
@@ -18,6 +18,12 @@ sat next to Flipboard's `#F52828`, which the PRD lists as a brand-confusion risk
 Both platforms use `com.mediahubnews.app`. The brand colour is petrol teal `#0E7C86` with white
 for the mark. The icon is an M built from four bars, one per site, kept as one SVG in
 `app/assets/brand/icon.svg`; every icon size, the splash mark and the store graphics derive from it.
+
+**Amendment, 2026-12-22**: the owner's design canvas (the artifact the restyle of 2026-12-21 follows)
+uses yellow `#FFCC00` for the active tab, switches and selected states. The owner chose to adopt it.
+Teal stays the brand colour for the icon, the splash and the feed's source initial, so the home feed
+is unchanged; yellow (`MhColors.highlight`, the theme's `primary`) marks controls on every other
+screen, with ink text on it.
 
 ## Alternatives Considered
 
