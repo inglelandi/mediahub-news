@@ -22,7 +22,7 @@ Everything a new Claude Code session or a new project folder needs to continue t
 |---|---|---|
 | Onboarding (first launch) | 3 steps: role, topic picker (image tiles), sources + notifications preference | `app/lib/ui/onboarding/` (`role_step_screen.dart`, `topic_picker_screen.dart`, `sources_step_screen.dart`, `onboarding_header.dart`) |
 | **Αρχική / For You** (home) | Card-stack pager of story pages ranked latest-first with followed topics boosted; a "Topics to follow" page after every eight story pages; offline cache of the last feed | `app/lib/ui/feed/` (`card_stack_page_view.dart`, `feed_screen.dart`, `page_packer.dart`, `article_card.dart`), `app/lib/data/feed_cache.dart` |
-| Sections | Search field over ten curated topics (`app/lib/data/sections.dart`) with site favicons and Follow, then other followed topics; submitting a search also finds stories | `app/lib/ui/sections/`, topic feed in `app/lib/ui/following/` |
+| Sections | Search field over ten curated topics (`app/lib/data/sections.dart`) with site favicons and Follow, then other followed topics, as a list or (switch, remembered) as boxes with photos; submitting a search also finds stories | `app/lib/ui/sections/`, topic feed in `app/lib/ui/following/` |
 | Saved | Bookmarks on device, swipe to remove, "Offline" meta | `app/lib/ui/saved/` |
 | Profile | Account rows (sign in / create account, log out, delete account) via Firebase Auth; Appearance System/Light/Dark; text size Small→Larger; Help | `app/lib/ui/profile/` (`profile_screen.dart`, `account_rows.dart`, `help_screen.dart`) |
 | Reader | Hero image, title, source, author, date, body HTML, share, "Open on site", related stories with image captions | `app/lib/ui/reader/`, `app/lib/data/related.dart` |
