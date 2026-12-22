@@ -7,9 +7,17 @@ import 'topic_feed_screen.dart';
 
 /// The topics the reader follows; each opens its own feed.
 class FollowingScreen extends StatelessWidget {
-  const FollowingScreen({super.key, required this.services});
+  const FollowingScreen({
+    super.key,
+    required this.services,
+    this.embedded = false,
+  });
 
   final Services services;
+
+  /// Inside the Sections tab, which has the title: the Add topics pill sits
+  /// beside the helper line instead.
+  final bool embedded;
 
   void _addTopics(BuildContext context) {
     Navigator.of(context).push(
@@ -32,22 +40,35 @@ class FollowingScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                  child: ScreenTitle(
-                    'Following',
-                    trailing: PillButton(
-                      label: 'Add topics',
-                      icon: Icons.add,
-                      onPressed: () => _addTopics(context),
+                if (!embedded)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                    child: ScreenTitle(
+                      'Following',
+                      trailing: PillButton(
+                        label: 'Add topics',
+                        icon: Icons.add,
+                        onPressed: () => _addTopics(context),
+                      ),
                     ),
                   ),
-                ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
-                    'What you follow shapes your For You feed.',
-                    style: text.bodySmall,
+                  padding: EdgeInsets.fromLTRB(20, embedded ? 16 : 0, 20, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'What you follow shapes your For You feed.',
+                          style: text.bodySmall,
+                        ),
+                      ),
+                      if (embedded)
+                        PillButton(
+                          label: 'Add topics',
+                          icon: Icons.add,
+                          onPressed: () => _addTopics(context),
+                        ),
+                    ],
                   ),
                 ),
                 Expanded(

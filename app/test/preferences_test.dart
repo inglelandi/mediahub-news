@@ -107,4 +107,37 @@ void main() {
     expect(notified, 1);
     expect((await Prefs.load(sources)).textSize, TextSize.larger);
   });
+
+  test('onboarding role, sources and notifications default and persist',
+      () async {
+    final prefs = await Prefs.load(sources);
+    expect(prefs.role, isNull);
+    expect(prefs.isSourceEnabled('a'), isTrue, reason: 'all sites on by default');
+    expect(prefs.notifications, NotificationChoice.breaking);
+
+    await prefs.setRole(ReaderRole.founder);
+    await prefs.setEnabledSources({'b', 'a'});
+    await prefs.setNotifications(NotificationChoice.none);
+    await prefs.setEnabledSources({});
+
+    final reloaded = await Prefs.load(sources);
+    expect(reloaded.role, ReaderRole.founder);
+    expect(reloaded.isSourceEnabled('a'), isTrue);
+    expect(reloaded.isSourceEnabled('c'), isFalse);
+    expect(reloaded.notifications, NotificationChoice.none,
+        reason: 'an empty source set is ignored, the rest kept');
+
+    await reloaded.setRole(null);
+    expect((await Prefs.load(sources)).role, isNull);
+  });
+
+  test('a role preselects topics by name, general preselects none', () {
+    expect(ReaderRole.business.matches('Οικονομία'), isTrue);
+    expect(ReaderRole.business.matches('ΤΡΑΠΕΖΕΣ'), isTrue);
+    expect(ReaderRole.business.matches('Startups'), isFalse);
+    expect(ReaderRole.founder.matches('AI'), isTrue);
+    expect(ReaderRole.founder.matches('Ναυτιλία'), isFalse);
+    expect(ReaderRole.publicSector.matches('Αυτοδιοίκηση'), isTrue);
+    expect(ReaderRole.general.matches('Οικονομία'), isFalse);
+  });
 }

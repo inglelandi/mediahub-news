@@ -27,10 +27,14 @@ class Services {
   /// Null until the owner adds the Firebase config (docs/release.md section 7).
   final FirebaseAuth? auth;
 
+  /// The sites the reader left on at onboarding.
+  List<Source> get enabledSources =>
+      [for (final s in sources) if (prefs.isSourceEnabled(s.id)) s];
+
   /// Only For You is kept for offline reading.
   FeedRepository feed(FeedQuery query) => FeedRepository(
         api,
-        sources,
+        enabledSources,
         query,
         cache: query.isForYou ? feedCache : null,
       );

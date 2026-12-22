@@ -2,15 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/feed_repository.dart';
 import '../../services.dart';
-import '../explore/explore_screen.dart';
 import '../feed/feed_screen.dart';
-import '../following/following_screen.dart';
 import '../profile/profile_screen.dart';
 import '../saved/saved_screen.dart';
+import '../sections/sections_screen.dart';
 
-/// Bottom bar with Home (For You), Explore, Following, Saved and Profile:
-/// a light bar with a hairline above and an accent mark over the active tab,
-/// as on the design canvas.
+/// Bottom bar with Home (For You), Sections (Following and Explore), Saved
+/// and Profile: a light bar with a hairline above and an accent mark over
+/// the active tab, as on the design canvas.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.services});
 
@@ -34,16 +33,20 @@ class _HomeShellState extends State<HomeShell> {
             listenable: prefs,
             builder: (context, _) {
               final followed = prefs.followed;
-              // A new key when the followed set changes rebuilds the feed.
+              // A new key when the followed topics or the enabled sites
+              // change rebuilds the feed.
+              final key = [
+                for (final t in followed) t.key,
+                for (final s in widget.services.enabledSources) s.id,
+              ].join('|');
               return FeedScreen(
-                key: ValueKey(followed.map((t) => t.key).join('|')),
+                key: ValueKey(key),
                 services: widget.services,
                 query: FeedQuery.forYou(followed),
               );
             },
           ),
-          ExploreScreen(services: widget.services),
-          FollowingScreen(services: widget.services),
+          SectionsScreen(services: widget.services),
           SavedScreen(services: widget.services),
           ProfileScreen(services: widget.services),
         ],
@@ -64,8 +67,7 @@ class _NavBar extends StatelessWidget {
 
   static const _tabs = [
     (Icons.home_outlined, 'Home'),
-    (Icons.search, 'Explore'),
-    (Icons.grid_view_outlined, 'Following'),
+    (Icons.grid_view_outlined, 'Sections'),
     (Icons.bookmark_outline, 'Saved'),
     (Icons.person_outline, 'Profile'),
   ];

@@ -30,11 +30,10 @@ to be set once the sites' current mobile metrics are known**.
 
 ## Scope
 **MVP**
-- Onboarding: pick at least 3 categories or tags (popular ones, merged across the 4 sites).
+- Onboarding in three steps (design canvas): role (preselects topics), pick at least 3 categories or tags (popular ones, merged across the 4 sites), then sources (which of the 4 sites to read) and a notification choice that is only recorded.
 - For You feed: cover story plus card pages, vertical card-stack page transition, pull to refresh, infinite paging.
-- Following: the user's categories/tags as chips, each opening its own feed; follow/unfollow.
-- Explore: popular categories and popular tags (by post count) and search across the 4 sites.
-- Article reader: hero image, title, source, author, date, body HTML, share, "open on site".
+- Sections tab with two segments: Following (the user's categories/tags, each opening its own feed; follow/unfollow) and Explore (popular categories and tags by post count, and search across the 4 sites).
+- Article reader: hero image, title, source, author, date, body HTML with image captions, share, "open on site", then up to three related stories from the article's first category or tag.
 - Bookmarks stored on the device; last loaded feed readable offline.
 - WordPress bridge plugin installed on each site so one request returns a complete card.
 - Topic tiles (Explore, Following, picker) show the featured image of the topic's newest post. For You inserts a "Topics to follow" page after every eight story pages with popular topics the reader does not follow yet.
@@ -42,7 +41,7 @@ to be set once the sites' current mobile metrics are known**.
 
 **Out of scope**
 - Accounts, sync, likes, comments, user magazines — needs a backend; revisit after MVP.
-- Push notifications, ads, analytics beyond basic screen views — not asked for.
+- Push notifications, ads, analytics beyond basic screen views — not asked for. The onboarding records a notification preference for later; nothing is sent.
 - Second platform (iOS or Android, whichever is not first) and web — after the first ships.
 - Editorial tools in the app — publishing stays in WordPress.
 
@@ -56,7 +55,8 @@ to be set once the sites' current mobile metrics are known**.
 | 5 | Flipboard feel | Page flip animation, cover story, offline cache, dark mode | complete (2026-11-18, verified on the emulator) | .claude/plans/mediahub-news-flipboard-feel.plan.md |
 | 6 | Store release | Signed build in the store(s) with listing assets | in-progress (release build, icon, splash, signing wiring and listing material done 2026-11-19 and verified on the emulator; the owner creates the upload key and uploads, see docs/release.md) | .claude/plans/mediahub-news-store-release.plan.md |
 | 7 | Profile screen | Profile tab with appearance, text size and help; account rows after ADR 0003 | in-progress (settings, help and Firebase Auth account rows built 2026-12-21; the owner creates the Firebase project and adds its config, docs/release.md section 7) | — |
-| 8 | Design restyle | Every screen but the For You feed follows the owner's design canvas (light bottom bar, 32 sp titles, pill buttons, list rows, settings cards); topic tiles keep their images in the canvas's 14 dp card | in-progress (built 2026-12-21, verified on the emulator; accent stays teal until the owner decides on the canvas's yellow, ADR 0002) | — |
+| 8 | Design restyle | Every screen but the For You feed follows the owner's design canvas (light bottom bar, 32 sp titles, pill buttons, list rows, settings cards); topic tiles keep their images in the canvas's 14 dp card | complete (built 2026-12-21, merged as PR #6; yellow control accent decided 2026-12-22, ADR 0002 amended) | — |
+| 9 | Canvas screens left out of the restyle | 3-step onboarding (role, topics, sources and notifications), a 4-tab bar with Following and Explore merged into one Sections tab, related stories and image captions in the reader | in-progress (built 2026-12-22, verified on the emulator; pull request pending) | — |
 
 ## Open Questions
 - [x] The four site URLs: businessvoice.gr, startupper.gr, govnews.gr, greenbusiness.gr (2026-11-18). They share some names ("Νέα", "Ελλάδα", "Επιχειρήσεις") but their top categories are mostly layout helpers ("SLIDER", "Featured 1", "homepage slider"), so the topic picker needs curation, not raw counts.
