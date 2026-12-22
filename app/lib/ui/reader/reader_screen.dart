@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/feed_repository.dart';
 import '../../data/models.dart';
 import '../../data/preferences.dart';
+import '../../data/related.dart';
 import '../../data/topics.dart';
 import '../../services.dart';
 import '../feed/article_card.dart';
@@ -12,7 +14,8 @@ import '../following/topic_feed_screen.dart';
 import '../kit.dart';
 
 /// The article: source line, title, byline, image, the WordPress body
-/// rendered natively, topic chips, then "Open on site" as the fallback.
+/// rendered natively, topic chips, "Open on site" as the fallback, then
+/// related stories from the article's own category or tag.
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({super.key, required this.article, required this.services});
 
@@ -27,6 +30,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// The article with its body once that has loaded; what a bookmark keeps.
   late Article _article = widget.article;
   late final Future<Article> _full = _load();
+  late final Future<List<Article>> _related = _loadRelated();
 
   Future<Article> _load() async {
     if (widget.article.bodyHtml != null) return widget.article;
@@ -34,6 +38,29 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _article = await widget.services.api.post(article.source, article.id);
     await widget.services.prefs.refreshBookmark(_article);
     return _article;
+  }
+
+  /// Newest stories in the article's first category (else tag) across the
+  /// sites, minus the article itself; empty when it has no real topic or
+  /// no site answered.
+  Future<List<Article>> _loadRelated() async {
+    final pick = relatedTopicOf(widget.article);
+    if (pick == null) return const [];
+    final topics = widget.services.topics;
+    await topics.popular();
+    final merged = topics.resolve(pick.$1, pick.$2, widget.article.source);
+    final repository = widget.services.feed(FeedQuery.topic(merged));
+    await repository.refresh();
+    return pickRelated(repository.items, widget.article);
+  }
+
+  void _openRelated(Article article) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            ReaderScreen(article: article, services: widget.services),
+      ),
+    );
   }
 
   Future<void> _openOnSite() =>
@@ -192,6 +219,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         HtmlWidget(
                           full.bodyHtml ?? '',
                           textStyle: text.bodyLarge,
+                          // Image captions: small and muted under the figure.
+                          customStylesBuilder: (element) =>
+                              element.localName == 'figcaption'
+                                  ? {
+                                      'font-size': '13px',
+                                      'line-height': '1.4',
+                                      'margin-top': '6px',
+                                      'color': _hex(
+                                        text.labelMedium?.color ??
+                                            text.bodySmall?.color ??
+                                            Colors.grey,
+                                      ),
+                                    }
+                                  : null,
                           onTapUrl: (url) async {
                             final uri = Uri.tryParse(url);
                             if (uri == null) return false;
@@ -243,6 +284,30 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           ),
                         ),
                       ],
+                      FutureBuilder<List<Article>>(
+                        future: _related,
+                        builder: (context, related) {
+                          final stories = related.data ?? const <Article>[];
+                          if (stories.isEmpty) return const SizedBox.shrink();
+                          final line = Theme.of(context).colorScheme.outlineVariant;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SectionLabel(
+                                'Related stories',
+                                padding: EdgeInsets.fromLTRB(0, 28, 0, 4),
+                              ),
+                              for (final story in stories) ...[
+                                Divider(height: 1, color: line),
+                                StoryRow(
+                                  article: story,
+                                  onTap: () => _openRelated(story),
+                                ),
+                              ],
+                            ],
+                          );
+                        },
+                      ),
                     ],
                   );
                 },
@@ -253,6 +318,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ),
     );
   }
+
+  /// "#rrggbb" for the HTML renderer's inline CSS.
+  static String _hex(Color color) =>
+      '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}';
 }
 
 class _Fallback extends StatelessWidget {
