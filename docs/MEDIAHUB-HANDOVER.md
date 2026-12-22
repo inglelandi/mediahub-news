@@ -22,7 +22,7 @@ Everything a new Claude Code session or a new project folder needs to continue t
 |---|---|---|
 | Onboarding (first launch) | 3 steps: role, topic picker (image tiles), sources + notifications preference | `app/lib/ui/onboarding/` (`role_step_screen.dart`, `topic_picker_screen.dart`, `sources_step_screen.dart`, `onboarding_header.dart`) |
 | **Αρχική / For You** (home) | Card-stack pager of story pages ranked latest-first with followed topics boosted; a "Topics to follow" page after every eight story pages; offline cache of the last feed | `app/lib/ui/feed/` (`card_stack_page_view.dart`, `feed_screen.dart`, `page_packer.dart`, `article_card.dart`), `app/lib/data/feed_cache.dart` |
-| Sections | One tab with Following (topic grid + topic feed) and Explore (search + popular topics) as segments | `app/lib/ui/sections/`, `app/lib/ui/following/`, `app/lib/ui/explore/` |
+| Sections | Search field over ten curated topics (`app/lib/data/sections.dart`) with site favicons and Follow, then other followed topics; submitting a search also finds stories | `app/lib/ui/sections/`, topic feed in `app/lib/ui/following/` |
 | Saved | Bookmarks on device, swipe to remove, "Offline" meta | `app/lib/ui/saved/` |
 | Profile | Account rows (sign in / create account, log out, delete account) via Firebase Auth; Appearance System/Light/Dark; text size Small→Larger; Help | `app/lib/ui/profile/` (`profile_screen.dart`, `account_rows.dart`, `help_screen.dart`) |
 | Reader | Hero image, title, source, author, date, body HTML, share, "Open on site", related stories with image captions | `app/lib/ui/reader/`, `app/lib/data/related.dart` |
@@ -76,7 +76,7 @@ Feature branches were left in place on GitHub; none is needed any more.
 
 ## 5. Design decisions
 
-- **Brand colour** petrol teal `#0E7C86` (`MhColors.accent`): app icon, splash, the source initial on feed cards. Icon: an M built from four bars, source `app/assets/brand/icon.svg`.
+- **Brand colour** petrol teal `#0E7C86` (`MhColors.accent`): app icon, splash. Source marks are the sites' favicons (`app/assets/sources/`) since 2026-12-22. Icon: an M built from four bars, source `app/assets/brand/icon.svg`.
 - **Control accent** yellow `#FFCC00` (`MhColors.highlight`, the theme's `primary`, ink text on it): active tab mark, text-size slider, picker selection and selected states outside the feed. Decided 2026-12-22 from the canvas; ADR 0002 amended.
 - **Fonts** (must cover Greek): Fira Sans Condensed for headlines, Source Serif 4 for excerpts and article body (18 sp), Fira Sans for UI text outside the feed (added 2026-12-21; a third family fetched at first launch, so an offline first launch shows the platform font until it arrives). Literata from the canvas was not adopted.
 - **Home feed stays as it is.** The owner's instruction for the restyle: everything like the canvas except Αρχική. Card stack: the outgoing page stays pinned, shrinks 6 % and darkens; the incoming page slides over it with 20 dp top corners and a shadow.

@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../data/topics.dart';
-import '../sources.dart';
 import 'feed/article_card.dart';
+import 'source_mark.dart';
+
+export 'source_mark.dart';
 
 /// Shared pieces of the 2026-12-21 design canvas: screen title, section
 /// header, pills, search field, list row, settings card and segmented control.
@@ -23,6 +25,23 @@ class ScreenTitle extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [Expanded(child: title), trailing!],
+    );
+  }
+}
+
+/// The MEDIAHUB wordmark; the letters turn light in dark mode.
+class BrandLogo extends StatelessWidget {
+  const BrandLogo({super.key, this.height = 20});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Image.asset(
+      isDark ? 'assets/brand/logo-dark.png' : 'assets/brand/logo.png',
+      height: height,
+      semanticLabel: 'Mediahub',
     );
   }
 }
@@ -141,12 +160,14 @@ class SearchField extends StatelessWidget {
     required this.controller,
     required this.hint,
     required this.onSubmitted,
+    this.onChanged,
     this.onClear,
   });
 
   final TextEditingController controller;
   final String hint;
   final ValueChanged<String> onSubmitted;
+  final ValueChanged<String>? onChanged;
 
   /// Shown as a clear button when not null.
   final VoidCallback? onClear;
@@ -173,6 +194,7 @@ class SearchField extends StatelessWidget {
               controller: controller,
               textInputAction: TextInputAction.search,
               onSubmitted: onSubmitted,
+              onChanged: onChanged,
               style: style,
               decoration: InputDecoration(
                 hintText: hint,
@@ -189,37 +211,6 @@ class SearchField extends StatelessWidget {
               onPressed: onClear,
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Square source mark with the site's initial, standing in for its logo.
-class SourceMark extends StatelessWidget {
-  const SourceMark(this.source, {super.key, this.size = 20});
-
-  final Source source;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(size / 5),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Text(
-        source.name.isEmpty ? '?' : source.name[0],
-        style: TextStyle(
-          fontSize: size * 0.55,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
       ),
     );
   }

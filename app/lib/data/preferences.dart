@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../sources.dart';
 import 'models.dart';
+import 'sections.dart';
 import 'topics.dart';
 
 /// What the reader follows, saves and prefers, kept on the device. Notifies
@@ -33,7 +34,7 @@ class Prefs extends ChangeNotifier {
         ? <MergedTopic>[]
         : [
             for (final item in jsonDecode(raw) as List)
-              MergedTopic.fromJson(item as Map<String, dynamic>),
+              _current(MergedTopic.fromJson(item as Map<String, dynamic>)),
           ];
     final saved = store.getString(_bookmarksKey);
     final bookmarks = saved == null
@@ -41,6 +42,11 @@ class Prefs extends ChangeNotifier {
         : decodeArticles(jsonDecode(saved), sources);
     return Prefs._(store, followed, bookmarks);
   }
+
+  /// A stored topic that is now a curated section takes the section's current
+  /// term ids.
+  static MergedTopic _current(MergedTopic stored) =>
+      sections.where((s) => s.key == stored.key).firstOrNull ?? stored;
 
   List<MergedTopic> get followed => List.unmodifiable(_followed);
   bool get onboarded => _store.getBool(_onboardedKey) ?? false;
@@ -194,22 +200,18 @@ enum ReaderRole {
   bool matches(String topicName) {
     final pattern = _pattern;
     if (pattern == null) return false;
-    return RegExp(pattern).hasMatch(_fold(topicName));
+    return RegExp(pattern).hasMatch(foldGreek(topicName));
   }
+}
 
-  /// Lower case without Greek accents, so "ΤΡΑΠΕΖΕΣ" and "Τράπεζες" match
-  /// the same unaccented pattern.
-  static String _fold(String name) {
-    const accents = {
-      'ά': 'α', 'έ': 'ε', 'ή': 'η', 'ί': 'ι', 'ό': 'ο', 'ύ': 'υ', 'ώ': 'ω',
-      'ϊ': 'ι', 'ΐ': 'ι', 'ϋ': 'υ', 'ΰ': 'υ',
-    };
-    return name
-        .toLowerCase()
-        .split('')
-        .map((c) => accents[c] ?? c)
-        .join();
-  }
+/// Lower case without Greek accents or final sigma, so "ΤΡΑΠΕΖΕΣ" and
+/// "Τράπεζες" match the same unaccented text.
+String foldGreek(String name) {
+  const plain = {
+    'ά': 'α', 'έ': 'ε', 'ή': 'η', 'ί': 'ι', 'ό': 'ο', 'ύ': 'υ', 'ώ': 'ω',
+    'ϊ': 'ι', 'ΐ': 'ι', 'ϋ': 'υ', 'ΰ': 'υ', 'ς': 'σ',
+  };
+  return name.toLowerCase().split('').map((c) => plain[c] ?? c).join();
 }
 
 /// The onboarding's notification choice.

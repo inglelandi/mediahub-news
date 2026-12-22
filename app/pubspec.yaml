@@ -28,6 +28,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/brand/logo.png
+    - assets/brand/logo-dark.png
+    - assets/sources/
 
 # Launcher icons for both platforms from assets/brand/ (rendered from the SVGs
 # there); regenerate with `dart run flutter_launcher_icons`.

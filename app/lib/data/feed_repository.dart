@@ -94,23 +94,25 @@ class FeedRepository {
     final streams = <_Stream>[];
     for (final source in sources) {
       if (topic != null) {
-        final id = topic.termIds[source.id];
-        if (id == null) continue;
+        final ids = topic.termIds[source.id];
+        if (ids == null) continue;
         streams.add(topic.kind == TopicKind.category
-            ? _Stream(source, categories: [id])
-            : _Stream(source, tags: [id]));
+            ? _Stream(source, categories: ids)
+            : _Stream(source, tags: ids));
         continue;
       }
       streams.add(_Stream(source));
-      final categories = <int>[];
-      final tags = <int>[];
+      final categories = <int>{};
+      final tags = <int>{};
       for (final followed in query.followed) {
-        final id = followed.termIds[source.id];
-        if (id == null) continue;
-        (followed.kind == TopicKind.category ? categories : tags).add(id);
+        final ids = followed.termIds[source.id];
+        if (ids == null) continue;
+        (followed.kind == TopicKind.category ? categories : tags).addAll(ids);
       }
-      if (categories.isNotEmpty) streams.add(_Stream(source, categories: categories));
-      if (tags.isNotEmpty) streams.add(_Stream(source, tags: tags));
+      if (categories.isNotEmpty) {
+        streams.add(_Stream(source, categories: categories.toList()));
+      }
+      if (tags.isNotEmpty) streams.add(_Stream(source, tags: tags.toList()));
     }
     return streams;
   }
@@ -156,13 +158,13 @@ class FeedRepository {
           for (final article in list)
             if (_seenLinks.add(article.link.toString())) article,
       ];
-      final followedKeys = {for (final t in query.followed) t.key};
-      if (followedKeys.isEmpty) {
+      final followed = query.followed;
+      if (followed.isEmpty) {
         batch.sort((a, b) => b.date.compareTo(a.date));
       } else {
         final now = _clock();
-        batch.sort((a, b) => score(b, followedKeys, now)
-            .compareTo(score(a, followedKeys, now)));
+        batch.sort((a, b) => score(b, followed, now)
+            .compareTo(score(a, followed, now)));
         if (_items.isEmpty && batch.isNotEmpty) {
           // The newest story always opens the feed.
           var newest = 0;
@@ -181,19 +183,25 @@ class FeedRepository {
   }
 
   /// recency x relevance: recency = 1 / (1 + ageHours / 12).
-  static double score(Article a, Set<String> followedKeys, DateTime now) {
+  static double score(
+    Article a,
+    List<MergedTopic> followed,
+    DateTime now,
+  ) {
     final ageHours = math.max(0, now.difference(a.date).inMinutes) / 60;
-    return relevance(a, followedKeys) / (1 + ageHours / 12);
+    return relevance(a, followed) / (1 + ageHours / 12);
   }
 
-  /// 1, plus 1.0 per followed category and 0.5 per followed tag on the post.
-  static double relevance(Article a, Set<String> followedKeys) {
+  /// 1, plus 1.0 per followed category or section and 0.5 per followed tag on
+  /// the post, matched by term id or, on a site the topic has no id for, name.
+  static double relevance(Article a, List<MergedTopic> followed) {
     var r = 1.0;
-    for (final c in a.categories) {
-      if (followedKeys.contains(topicKey(TopicKind.category, c.name))) r += 1;
-    }
-    for (final t in a.tags) {
-      if (followedKeys.contains(topicKey(TopicKind.tag, t.name))) r += 0.5;
+    for (final topic in followed) {
+      final isCategory = topic.kind == TopicKind.category;
+      final ids = topic.termIds[a.source.id] ?? const <int>[];
+      final onPost = (isCategory ? a.categories : a.tags).any((t) =>
+          ids.contains(t.id) || topicKey(topic.kind, t.name) == topic.key);
+      if (onPost) r += isCategory ? 1 : 0.5;
     }
     return r;
   }

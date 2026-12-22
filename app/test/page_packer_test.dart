@@ -83,7 +83,7 @@ void main() {
     ];
     final topics = [
       for (var i = 0; i < 5; i++)
-        MergedTopic(kind: TopicKind.category, name: 'T$i', termIds: {'s': i}),
+        MergedTopic(kind: TopicKind.category, name: 'T$i', termIds: {'s': [i]}),
     ];
 
     expect(withTopicPages(stories, const []), same(stories));

@@ -25,7 +25,7 @@ void main() {
       },
     });
     final politics = merged.firstWhere((m) => m.key == 'category:πολιτική');
-    expect(politics.termIds, {'a': 3, 'b': 5});
+    expect(politics.termIds, {'a': [3], 'b': [5]});
     expect(politics.count, 150);
     expect(politics.siteCount, 2);
     expect(merged.map((m) => m.key).toList(),
@@ -66,7 +66,7 @@ void main() {
     const topic = MergedTopic(
       kind: TopicKind.tag,
       name: 'Startups',
-      termIds: {'a': 1, 'c': 9},
+      termIds: {'a': [1], 'c': [9]},
       count: 12,
     );
     expect(topic.label, '#Startups');
@@ -114,14 +114,14 @@ void main() {
       const Topic(id: 5, name: 'Πολιτική', slug: 'p'),
       sources[1],
     );
-    expect(known.termIds, {'a': 3, 'b': 5});
+    expect(known.termIds, {'a': [3], 'b': [5]});
 
     final single = repo.resolve(
       TopicKind.tag,
       const Topic(id: 77, name: 'Rare', slug: 'rare'),
       sources[0],
     );
-    expect(single.termIds, {'a': 77});
+    expect(single.termIds, {'a': [77]});
   });
 
   test('latestImage takes the newest post with an image, once per topic',
@@ -153,7 +153,7 @@ void main() {
     const topic = MergedTopic(
       kind: TopicKind.tag,
       name: 'Ελλάδα',
-      termIds: {'a': 7, 'b': 12},
+      termIds: {'a': [7], 'b': [12]},
     );
 
     expect(await repo.latestImage(topic), Uri.parse('https://b.test/x.jpg'));
@@ -169,7 +169,7 @@ void main() {
     const none = MergedTopic(
       kind: TopicKind.category,
       name: 'Down',
-      termIds: {'a': 1},
+      termIds: {'a': [1]},
     );
     expect(await repo.latestImage(none), isNull);
   });

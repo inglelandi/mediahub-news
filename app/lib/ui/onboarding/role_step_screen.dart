@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/preferences.dart';
 import '../../services.dart';
+import '../kit.dart';
 import 'onboarding_header.dart';
 import 'topic_picker_screen.dart';
 
@@ -36,6 +37,13 @@ class _RoleStepScreenState extends State<RoleStepScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: BrandLogo(height: 24),
+              ),
+            ),
             OnboardingHeader(step: 1, onSkip: () => _next(null)),
             const StepTitle(
               'What describes you best?',

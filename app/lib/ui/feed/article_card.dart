@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/models.dart';
+import '../source_mark.dart';
 import '../theme.dart';
 
 /// "2h", "5d" or "18 Nov", as Flipboard shows next to the publisher.
@@ -200,20 +201,7 @@ class PublisherLine extends StatelessWidget {
     final source = article.source;
     return Row(
       children: [
-        // shortcut: WordPress favicons are .ico files, which Flutter cannot
-        // decode; show an initial until the real sites supply PNG logos.
-        CircleAvatar(
-          radius: 8,
-          backgroundColor: MhColors.accent,
-          child: Text(
-            source.name.isEmpty ? '?' : source.name[0],
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
+        SourceMark(source, size: 18),
         const SizedBox(width: 6),
         Flexible(
           child: Text(

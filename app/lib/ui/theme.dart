@@ -5,8 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 /// section 7) the feed uses, plus the owner's 2026-12-21 design canvas
 /// palette (ink, lines, soft surfaces) the other screens use.
 abstract final class MhColors {
-  /// Petrol teal (docs/adr/0002): the brand mark, splash and the feed's
-  /// source initial; deliberately not a red like Flipboard's.
+  /// Petrol teal (docs/adr/0002): the brand mark and splash;
+  /// deliberately not a red like Flipboard's.
   static const accent = Color(0xFF0E7C86);
 
   /// Canvas yellow (docs/adr/0002, amended 2026-12-22): the active tab mark,
