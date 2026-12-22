@@ -5,10 +5,13 @@ import '../../data/topics.dart';
 import '../../services.dart';
 import '../kit.dart';
 import '../theme.dart';
+import 'onboarding_header.dart';
+import 'sources_step_screen.dart';
 
 /// Flipboard's first-launch category picker: a grid of tiles, pick at least
-/// three, then continue. Also used from Following and Profile to add or
-/// remove topics.
+/// three, then continue. Step 2 of the onboarding, where the chosen role
+/// preselects topics; also used from Following and Profile to add or remove
+/// topics.
 class TopicPickerScreen extends StatefulWidget {
   const TopicPickerScreen({super.key, required this.services, this.minimum = 3});
 
@@ -20,11 +23,24 @@ class TopicPickerScreen extends StatefulWidget {
 }
 
 class _TopicPickerScreenState extends State<TopicPickerScreen> {
-  late final Future<List<MergedTopic>> _popular =
-      widget.services.topics.popular();
+  late final Future<List<MergedTopic>> _popular = _loadPopular();
   late final Set<String> _selected = {
     for (final t in widget.services.prefs.followed) t.key,
   };
+
+  bool get _firstRun => !widget.services.prefs.onboarded;
+
+  Future<List<MergedTopic>> _loadPopular() async {
+    final popular = await widget.services.topics.popular();
+    final role = widget.services.prefs.role;
+    if (_firstRun && _selected.isEmpty && role != null) {
+      _selected.addAll([
+        for (final t in popular)
+          if (role.matches(t.name)) t.key,
+      ]);
+    }
+    return popular;
+  }
 
   Future<void> _finish(List<MergedTopic> popular) async {
     final prefs = widget.services.prefs;
@@ -36,32 +52,44 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
         if (_selected.contains(t.key) && !popular.any((p) => p.key == t.key)) t,
     ];
     await prefs.setFollowed(chosen);
-    await prefs.finishOnboarding();
     if (!mounted) return;
-    if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+    if (_firstRun) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SourcesStepScreen(services: widget.services),
+        ),
+      );
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final firstRun = !widget.services.prefs.onboarded;
+    final firstRun = _firstRun;
+    final role = widget.services.prefs.role;
     return Scaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (firstRun) const OnboardingHeader(step: 2),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              padding: EdgeInsets.fromLTRB(20, firstRun ? 24 : 16, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    firstRun ? 'What interests you?' : 'Your topics',
+                    firstRun ? 'Pick your topics' : 'Your topics',
                     style: text.displaySmall?.copyWith(fontSize: 30),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Pick at least ${widget.minimum} to continue',
+                    firstRun && role != null
+                        ? 'We preselected topics for “${role.label}”. '
+                            'Keep at least ${widget.minimum}.'
+                        : 'Pick at least ${widget.minimum} to continue',
                     style: text.bodySmall?.copyWith(fontSize: 15),
                   ),
                 ],

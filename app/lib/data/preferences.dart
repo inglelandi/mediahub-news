@@ -18,6 +18,9 @@ class Prefs extends ChangeNotifier {
   static const _bookmarksKey = 'bookmarks';
   static const _themeKey = 'theme_mode';
   static const _textSizeKey = 'text_size';
+  static const _roleKey = 'reader_role';
+  static const _sourcesKey = 'enabled_sources';
+  static const _notificationsKey = 'notifications';
 
   final SharedPreferences _store;
   final List<MergedTopic> _followed;
@@ -114,6 +117,40 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// What the reader said they are at onboarding; null when skipped.
+  ReaderRole? get role =>
+      ReaderRole.values.asNameMap()[_store.getString(_roleKey)];
+
+  Future<void> setRole(ReaderRole? role) async {
+    if (role == null) {
+      await _store.remove(_roleKey);
+    } else {
+      await _store.setString(_roleKey, role.name);
+    }
+    notifyListeners();
+  }
+
+  /// Every site is on until the onboarding's sources step says otherwise.
+  bool isSourceEnabled(String sourceId) =>
+      _store.getStringList(_sourcesKey)?.contains(sourceId) ?? true;
+
+  /// An empty set is ignored: the feeds need at least one site.
+  Future<void> setEnabledSources(Set<String> sourceIds) async {
+    if (sourceIds.isEmpty) return;
+    await _store.setStringList(_sourcesKey, sourceIds.toList()..sort());
+    notifyListeners();
+  }
+
+  /// Recorded only: the app sends no push notifications yet (PRD).
+  NotificationChoice get notifications =>
+      NotificationChoice.values.asNameMap()[_store.getString(_notificationsKey)] ??
+      NotificationChoice.breaking;
+
+  Future<void> setNotifications(NotificationChoice choice) async {
+    await _store.setString(_notificationsKey, choice.name);
+    notifyListeners();
+  }
+
   Future<void> _save() async {
     await _store.setString(
       _followedKey,
@@ -121,6 +158,70 @@ class Prefs extends ChangeNotifier {
     );
     notifyListeners();
   }
+}
+
+/// The onboarding's first step. Each role preselects the popular topics
+/// whose names match its pattern; "general" preselects none.
+enum ReaderRole {
+  business(
+    'Business owner',
+    'Economy, companies, banks, energy',
+    r'οικονομ|επιχειρ|τραπεζ|ενεργεια|αγορ',
+  ),
+  founder(
+    'Founder or investor',
+    'Startups, deals, AI, FinTech',
+    r'startup|deal|\bai\b|fintech|tech|καινοτομ|επενδ',
+  ),
+  sustainability(
+    'ESG and sustainability',
+    'Sustainability, energy, climate, mobility',
+    r'βιωσιμ|esg|ενεργεια|κλιμα|mobility|περιβαλλον|πρασιν',
+  ),
+  publicSector(
+    'Public sector',
+    'Politics and government, local authorities, everyday matters',
+    r'πολιτικ|κυβερν|αυτοδιοικ|δημ|χρηστικ',
+  ),
+  general('Just keeping up', 'The most important stories from every topic', null);
+
+  const ReaderRole(this.label, this.description, this._pattern);
+
+  final String label;
+  final String description;
+  final String? _pattern;
+
+  bool matches(String topicName) {
+    final pattern = _pattern;
+    if (pattern == null) return false;
+    return RegExp(pattern).hasMatch(_fold(topicName));
+  }
+
+  /// Lower case without Greek accents, so "ΤΡΑΠΕΖΕΣ" and "Τράπεζες" match
+  /// the same unaccented pattern.
+  static String _fold(String name) {
+    const accents = {
+      'ά': 'α', 'έ': 'ε', 'ή': 'η', 'ί': 'ι', 'ό': 'ο', 'ύ': 'υ', 'ώ': 'ω',
+      'ϊ': 'ι', 'ΐ': 'ι', 'ϋ': 'υ', 'ΰ': 'υ',
+    };
+    return name
+        .toLowerCase()
+        .split('')
+        .map((c) => accents[c] ?? c)
+        .join();
+  }
+}
+
+/// The onboarding's notification choice.
+enum NotificationChoice {
+  breaking('Breaking news only', 'At most 3 a day'),
+  following('What I follow', 'New stories on my topics, as a digest'),
+  none('None', 'Turn them on later from Profile');
+
+  const NotificationChoice(this.label, this.description);
+
+  final String label;
+  final String description;
 }
 
 /// The reader's text size, multiplied with the system font-size setting.

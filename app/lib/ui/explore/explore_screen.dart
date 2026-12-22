@@ -12,9 +12,16 @@ import '../reader/reader_screen.dart';
 /// Explore: search stories across the four sites, or browse the popular
 /// topics, like Flipboard's Explore tab.
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key, required this.services});
+  const ExploreScreen({
+    super.key,
+    required this.services,
+    this.embedded = false,
+  });
 
   final Services services;
+
+  /// Inside the Sections tab, which has the title.
+  final bool embedded;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -80,8 +87,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const ScreenTitle('Explore'),
-                  const SizedBox(height: 14),
+                  if (!widget.embedded) ...[
+                    const ScreenTitle('Explore'),
+                    const SizedBox(height: 14),
+                  ],
                   SearchField(
                     controller: _controller,
                     hint: 'Search stories and topics',
