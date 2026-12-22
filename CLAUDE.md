@@ -33,7 +33,7 @@ Decided 2026-11-19 (`docs/adr/0002`): application ID `com.mediahubnews.app` on b
 3. **Pick the workflow by task type:** new feature `ecc:orch-add-feature`, bug `ecc:orch-fix-defect`, change existing behaviour `ecc:orch-change-feature`, refactor `ecc:orch-refine-code`, first version from a spec `ecc:orch-build-mvp`.
 4. **Keep it small.** Ponytail mode is on: the smallest complete change, no unrequested features. `ponytail:ponytail-review` checks a diff for bloat.
 5. **Test and review before calling work done:** tests for new logic, `/code-review` on the diff, `/security-review` when touching auth, payments, user data or APIs.
-6. **Don't commit, push or publish without asking.** Work on a branch and open a pull request; `main` changes only by merging one (decided 2026-12-02).
+6. **Work on a branch, then commit, push and open a pull request without asking** (owner's instruction, 2026-12-22). `main` changes only by merging a pull request, and only the owner merges (decided 2026-12-02). Still ask before anything destructive or outward-facing beyond the PR: force-pushes, deleting branches, store uploads.
 7. **Record decisions** that are hard to reverse with `ecc:architecture-decision-records`.
 
 ## Skill map
