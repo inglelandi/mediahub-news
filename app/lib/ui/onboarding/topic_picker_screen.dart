@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/topics.dart';
 import '../../services.dart';
+import '../../sources.dart';
 import '../kit.dart';
 import '../theme.dart';
 import 'onboarding_header.dart';
@@ -174,6 +175,8 @@ class TopicTile extends StatelessWidget {
     required this.onTap,
     this.image,
     this.selected = false,
+    this.sources,
+    this.onFollow,
   });
 
   final MergedTopic topic;
@@ -182,6 +185,12 @@ class TopicTile extends StatelessWidget {
   /// Resolves to the featured image of the topic's newest post, or null.
   final Future<Uri?>? image;
   final bool selected;
+
+  /// Shown as favicons in place of the "N sites" line.
+  final List<Source>? sources;
+
+  /// Adds a Follow button in the corner, ticked when [selected].
+  final VoidCallback? onFollow;
 
   static const _palette = [
     Color(0xFF364055),
@@ -258,15 +267,33 @@ class TopicTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    sites,
-                    style: text.labelMedium?.copyWith(color: Colors.white70),
-                  ),
+                  SizedBox(height: sources == null ? 2 : 6),
+                  if (sources case final sources?)
+                    SourceMarks(sources)
+                  else
+                    Text(
+                      sites,
+                      style: text.labelMedium?.copyWith(color: Colors.white70),
+                    ),
                 ],
               ),
             ),
-            if (selected)
+            if (onFollow != null)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: IconButton(
+                  tooltip: selected ? 'Following' : 'Follow',
+                  isSelected: selected,
+                  icon: Icon(
+                    selected ? Icons.check_circle : Icons.add_circle_outline,
+                    color: selected ? MhColors.highlight : Colors.white,
+                    shadows: const [Shadow(blurRadius: 6)],
+                  ),
+                  onPressed: onFollow,
+                ),
+              )
+            else if (selected)
               const Positioned(
                 top: 10,
                 right: 10,

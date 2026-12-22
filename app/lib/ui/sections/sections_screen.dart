@@ -6,13 +6,15 @@ import '../../data/preferences.dart';
 import '../../data/sections.dart';
 import '../../data/topics.dart';
 import '../../services.dart';
+import '../../sources.dart';
 import '../following/topic_feed_screen.dart';
 import '../kit.dart';
+import '../onboarding/topic_picker_screen.dart';
 import '../reader/reader_screen.dart';
 
 /// The canvas's "Ενότητες" tab: a search field over the ten sections, each
 /// with the icons of its sites and a Follow button, then whatever else the
-/// reader follows. Typing filters all topics; submitting also searches the
+/// reader follows, as a list or as boxes with photos. Typing filters all topics; submitting also searches the
 /// stories of the sites.
 class SectionsScreen extends StatefulWidget {
   const SectionsScreen({super.key, required this.services});
@@ -97,7 +99,10 @@ class _SectionsScreenState extends State<SectionsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const ScreenTitle('Sections'),
+                  ScreenTitle(
+                    'Sections',
+                    trailing: _ViewSwitch(prefs: widget.services.prefs),
+                  ),
                   const SizedBox(height: 14),
                   SearchField(
                     controller: _controller,
@@ -119,41 +124,76 @@ class _SectionsScreenState extends State<SectionsScreen> {
                 listenable: widget.services.prefs,
                 builder: (context, _) {
                   final topics = _visible();
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                    children: [
+                  // Slivers, so only the boxes near the screen load a photo.
+                  return CustomScrollView(
+                    slivers: [
                       if (_query.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            'What you follow shapes your For You feed.',
-                            style: text.bodySmall,
-                          ),
-                        ),
-                      for (final topic in topics)
-                        TopicRow(services: widget.services, topic: topic),
-                      if (results != null && loading != null)
-                        _StoryResults(
-                          key: ObjectKey(results),
-                          query: _query,
-                          repository: results,
-                          loading: loading,
-                          services: widget.services,
-                        )
-                      else if (_query.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: Center(
-                            child: PillButton(
-                              label: 'Search stories',
-                              icon: Icons.search,
-                              onPressed: () {
-                                FocusScope.of(context).unfocus();
-                                _search(_controller.text);
-                              },
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                          sliver: SliverToBoxAdapter(
+                            child: Text(
+                              'What you follow shapes your For You feed.',
+                              style: text.bodySmall,
                             ),
                           ),
                         ),
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        sliver: widget.services.prefs.sectionsAsBoxes
+                            ? SliverGrid.builder(
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                  childAspectRatio: 1.35,
+                                ),
+                                itemCount: topics.length,
+                                itemBuilder: (context, i) => TopicBox(
+                                  key: ValueKey(topics[i].key),
+                                  services: widget.services,
+                                  topic: topics[i],
+                                ),
+                              )
+                            : SliverList.builder(
+                                itemCount: topics.length,
+                                itemBuilder: (context, i) => TopicRow(
+                                  key: ValueKey(topics[i].key),
+                                  services: widget.services,
+                                  topic: topics[i],
+                                ),
+                              ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        sliver: SliverToBoxAdapter(
+                          child: results != null && loading != null
+                              ? _StoryResults(
+                                  key: ObjectKey(results),
+                                  query: _query,
+                                  repository: results,
+                                  loading: loading,
+                                  services: widget.services,
+                                )
+                              : _query.isEmpty
+                                  ? null
+                                  : Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 20,
+                                      ),
+                                      child: Center(
+                                        child: PillButton(
+                                          label: 'Search stories',
+                                          icon: Icons.search,
+                                          onPressed: () {
+                                            FocusScope.of(context).unfocus();
+                                            _search(_controller.text);
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                        ),
+                      ),
                     ],
                   );
                 },
@@ -162,6 +202,94 @@ class _SectionsScreenState extends State<SectionsScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// List or boxes: two icons on the soft fill, the chosen one raised.
+class _ViewSwitch extends StatelessWidget {
+  const _ViewSwitch({required this.prefs});
+
+  final Prefs prefs;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ListenableBuilder(
+      listenable: prefs,
+      builder: (context, _) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (boxes, icon, label) in const [
+              (false, Icons.view_list, 'Show as list'),
+              (true, Icons.grid_view, 'Show as boxes'),
+            ])
+              IconButton(
+                tooltip: label,
+                isSelected: prefs.sectionsAsBoxes == boxes,
+                icon: Icon(icon, size: 20),
+                style: IconButton.styleFrom(
+                  foregroundColor: prefs.sectionsAsBoxes == boxes
+                      ? scheme.onSurface
+                      : scheme.outline,
+                  backgroundColor: prefs.sectionsAsBoxes == boxes
+                      ? scheme.surfaceContainerHighest
+                      : Colors.transparent,
+                  fixedSize: const Size(40, 36),
+                  minimumSize: const Size(40, 36),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                ),
+                onPressed: () => prefs.setSectionsAsBoxes(boxes),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void _openTopic(BuildContext context, Services services, MergedTopic topic) =>
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TopicFeedScreen(services: services, topic: topic),
+      ),
+    );
+
+/// The topic's sites that the reader left on, in the topic's own order.
+List<Source> _sitesOf(MergedTopic topic, Services services) {
+  final on = {for (final s in services.enabledSources) s.id: s};
+  return [for (final id in topic.termIds.keys) ?on[id]];
+}
+
+Future<void> _toggleFollow(Prefs prefs, MergedTopic topic) =>
+    prefs.isFollowed(topic.key)
+        ? prefs.unfollow(topic.key)
+        : prefs.follow(topic);
+
+/// A topic as a box: its newest photo, name, favicons and a Follow button.
+class TopicBox extends StatelessWidget {
+  const TopicBox({super.key, required this.services, required this.topic});
+
+  final Services services;
+  final MergedTopic topic;
+
+  @override
+  Widget build(BuildContext context) {
+    return TopicTile(
+      topic: topic,
+      image: services.topics.latestImage(topic),
+      sources: _sitesOf(topic, services),
+      selected: services.prefs.isFollowed(topic.key),
+      onFollow: () => _toggleFollow(services.prefs, topic),
+      onTap: () => _openTopic(context, services, topic),
     );
   }
 }
@@ -178,13 +306,8 @@ class TopicRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final prefs = services.prefs;
     final following = prefs.isFollowed(topic.key);
-    final sites = {for (final s in services.enabledSources) s.id: s};
     return InkWell(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => TopicFeedScreen(services: services, topic: topic),
-        ),
-      ),
+      onTap: () => _openTopic(context, services, topic),
       child: Container(
         constraints: const BoxConstraints(minHeight: 64),
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -209,19 +332,7 @@ class TopicRow extends StatelessWidget {
                         ?.copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      for (final id in topic.termIds.keys)
-                        if (sites[id] case final source?)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 4),
-                            child: Semantics(
-                              label: source.name,
-                              child: SourceMark(source, size: 18),
-                            ),
-                          ),
-                    ],
-                  ),
+                  SourceMarks(_sitesOf(topic, services)),
                 ],
               ),
             ),
@@ -229,9 +340,7 @@ class TopicRow extends StatelessWidget {
             PillButton(
               label: following ? '✓ Following' : 'Follow',
               filled: !following,
-              onPressed: () => following
-                  ? prefs.unfollow(topic.key)
-                  : prefs.follow(topic),
+              onPressed: () => _toggleFollow(prefs, topic),
             ),
           ],
         ),

@@ -157,6 +157,33 @@ void main() {
       expect(find.text('No stories for “τραπεζ”'), findsOneWidget);
     });
 
+    testWidgets('the switch shows boxes, with Follow, and is remembered',
+        (tester) async {
+      final services = await pump(tester);
+      expect(find.byType(TopicBox), findsNothing);
+      await tester.tap(find.byTooltip('Show as boxes'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TopicRow), findsNothing);
+      expect(find.byType(TopicBox), findsNWidgets(10));
+      await tester.tap(find.byTooltip('Follow').first);
+      await tester.pumpAndSettle();
+      expect(services.prefs.isFollowed(economy.key), isTrue);
+      expect(find.byTooltip('Following'), findsOneWidget);
+      expect((await Prefs.load(sources)).sectionsAsBoxes, isTrue);
+
+      // Filtering must not leave a photo behind on another topic's box.
+      final box = tester.element(find.byType(TopicBox).first);
+      await tester.enterText(find.byType(TextField), 'διεθνη');
+      await tester.pumpAndSettle();
+      expect(tester.element(find.byType(TopicBox)), isNot(same(box)));
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Show as list'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TopicRow), findsNWidgets(10));
+    });
+
     testWidgets('a section only on a disabled site is hidden', (tester) async {
       final services = await pump(tester);
       await services.prefs.setEnabledSources({'startupper'});

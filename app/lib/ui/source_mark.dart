@@ -29,3 +29,26 @@ class SourceMark extends StatelessWidget {
     );
   }
 }
+
+/// The favicons of several sites in a row, named for screen readers.
+class SourceMarks extends StatelessWidget {
+  const SourceMarks(this.sources, {super.key});
+
+  final List<Source> sources;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (final source in sources)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Semantics(
+              label: source.name,
+              child: SourceMark(source, size: 18),
+            ),
+          ),
+      ],
+    );
+  }
+}

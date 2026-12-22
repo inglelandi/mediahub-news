@@ -22,6 +22,7 @@ class Prefs extends ChangeNotifier {
   static const _roleKey = 'reader_role';
   static const _sourcesKey = 'enabled_sources';
   static const _notificationsKey = 'notifications';
+  static const _sectionsAsBoxesKey = 'sections_as_boxes';
 
   final SharedPreferences _store;
   final List<MergedTopic> _followed;
@@ -120,6 +121,14 @@ class Prefs extends ChangeNotifier {
 
   Future<void> setTextSize(TextSize size) async {
     await _store.setString(_textSizeKey, size.name);
+    notifyListeners();
+  }
+
+  /// The Sections tab shows boxes with photos instead of the list.
+  bool get sectionsAsBoxes => _store.getBool(_sectionsAsBoxesKey) ?? false;
+
+  Future<void> setSectionsAsBoxes(bool boxes) async {
+    await _store.setBool(_sectionsAsBoxesKey, boxes);
     notifyListeners();
   }
 
