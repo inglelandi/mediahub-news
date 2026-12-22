@@ -135,7 +135,7 @@ class ProfileScreen extends StatelessWidget {
                           max: (TextSize.values.length - 1).toDouble(),
                           divisions: TextSize.values.length - 1,
                           label: prefs.textSize.label,
-                          activeColor: scheme.onSurface,
+                          activeColor: scheme.primary,
                           onChanged: (v) =>
                               prefs.setTextSize(TextSize.values[v.round()]),
                         ),

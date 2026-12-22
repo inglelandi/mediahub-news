@@ -211,7 +211,7 @@ class TopicTile extends StatelessWidget {
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    border: Border.all(color: MhColors.accent, width: 2),
+                    border: Border.all(color: MhColors.highlight, width: 2),
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
@@ -247,7 +247,7 @@ class TopicTile extends StatelessWidget {
                     color: Colors.white,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.check_circle, color: MhColors.accent),
+                  child: Icon(Icons.check_circle, color: MhColors.highlight),
                 ),
               ),
           ],
