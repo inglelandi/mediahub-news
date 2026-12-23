@@ -36,45 +36,70 @@ void main() {
         reason: 'the cover moves first, the rest keep their order');
   });
 
-  test('pages hold one to three items and keep every article once', () {
-    final input = [for (var i = 1; i <= 23; i++) article(i, image: i % 4 != 0)];
+  test('every article lands on one page, in a slot that suits it', () {
+    final input = [for (var i = 1; i <= 90; i++) article(i, image: i % 4 != 0)];
     final pages = packPages(input);
     for (final page in pages) {
-      expect(page.items.length, inInclusiveRange(1, 3));
-      expect(page.items.length, page.kind == PageKind.cover ? 1 : isNonZero);
+      expect(page.items.length, page.kind.size);
+      for (final slot in page.kind.pictures) {
+        expect(page.items[slot].hasImage, isTrue, reason: '${page.kind}');
+      }
     }
-    expect(pages.expand(ids).toSet(), input.map((a) => a.id).toSet());
-    expect(pages.expand(ids).length, input.length);
+    expect(pages.expand(ids).toList(), [for (final a in input) a.id]);
   });
 
-  test('no kind repeats more than twice in a row before the last page', () {
-    final pages = packPages([for (var i = 1; i <= 30; i++) article(i)]);
-    final kinds = pages.map((p) => p.kind).toList()..removeLast();
-    for (var i = 2; i < kinds.length; i++) {
-      expect(kinds[i] == kinds[i - 1] && kinds[i] == kinds[i - 2], isFalse,
-          reason: 'three ${kinds[i]} pages in a row at $i');
-    }
+  test('all twelve templates take turns before one comes back', () {
+    final pages = packPages([for (var i = 1; i <= 100; i++) article(i)]);
+    final kinds = pages.map((p) => p.kind).toList();
+    expect(pageRotation.toSet(), hasLength(12));
+    expect(kinds.sublist(1, 13), pageRotation);
+    expect(kinds.sublist(13, 25), pageRotation);
   });
 
-  test('text-only articles pack three to a page', () {
+  test('the list page holds five articles', () {
+    final pages = packPages([for (var i = 1; i <= 20; i++) article(i)]);
+    expect(pages[2].kind, PageKind.list);
+    expect(ids(pages[2]), [4, 5, 6, 7, 8]);
+  });
+
+  test('text-only articles alternate between list and headlines', () {
     final pages = packPages([
       article(1),
-      for (var i = 2; i <= 7; i++) article(i, image: false),
+      for (var i = 2; i <= 23; i++) article(i, image: false),
     ]);
-    expect(pages[1].kind, PageKind.threeUp);
-    expect(ids(pages[1]), [2, 3, 4]);
+    expect(pages.skip(1).map((p) => p.kind), [
+      PageKind.list,
+      PageKind.headlines,
+      PageKind.list,
+      PageKind.headlines,
+    ]);
   });
 
-  test('a leftover of one becomes a single full-bleed page', () {
-    final pages = packPages([article(1), article(2), article(3), article(4)]);
-    expect(pages.map((p) => p.kind), [PageKind.cover, PageKind.twoUp, PageKind.cover]);
-    expect(ids(pages.last), [4]);
+  test('a short tail keeps every article, with or without images', () {
+    for (final image in [true, false]) {
+      for (var n = 1; n <= 12; n++) {
+        final input = [for (var i = 1; i <= n; i++) article(i, image: image)];
+        expect(packPages(input).expand(ids).toList(),
+            [for (final a in input) a.id]);
+      }
+    }
   });
 
-  test('startWithCover false packs appended batches without a cover', () {
-    final pages = packPages([article(1), article(2)], startWithCover: false);
-    expect(pages.single.kind, PageKind.twoUp);
-    expect(ids(pages.single), [1, 2]);
+  test('an appended batch has no cover and carries the rotation on', () {
+    final batch = [for (var i = 1; i <= 10; i++) article(i)];
+    expect(packPages(batch, startWithCover: false).first.kind, PageKind.twoUp);
+    expect(
+      packPages(batch, startWithCover: false, after: PageKind.leadAndPair)
+          .first
+          .kind,
+      PageKind.overlays,
+    );
+    expect(
+      packPages(batch, startWithCover: false, after: pageRotation.last)
+          .first
+          .kind,
+      pageRotation.first,
+    );
   });
 
   test('withTopicPages inserts a topics page after every N story pages', () {

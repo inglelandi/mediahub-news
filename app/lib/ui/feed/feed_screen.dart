@@ -9,9 +9,9 @@ import '../following/topic_feed_screen.dart';
 import '../onboarding/topic_picker_screen.dart';
 import '../reader/reader_screen.dart';
 import '../theme.dart';
-import 'article_card.dart';
 import 'card_stack_page_view.dart';
 import 'page_packer.dart';
+import 'story_page.dart';
 
 /// The "For You" feed: latest posts from every site, packed into flip pages.
 class FeedScreen extends StatefulWidget {
@@ -124,7 +124,14 @@ class _FeedScreenState extends State<FeedScreen> {
       if (!mounted) return;
       if (added.isNotEmpty) {
         setState(() {
-          _stories = [..._stories, ...packPages(added, startWithCover: false)];
+          _stories = [
+            ..._stories,
+            ...packPages(
+              added,
+              startWithCover: false,
+              after: _stories.lastOrNull?.kind,
+            ),
+          ];
         });
       }
     } finally {
@@ -163,11 +170,12 @@ class _FeedScreenState extends State<FeedScreen> {
           itemCount: _pages.length + endPage,
           onPageChanged: _onPageChanged,
           itemBuilder: (context, index) => index < _pages.length
-              ? _FeedPage(
-                  layout: _pages[index],
-                  services: widget.services,
-                  onOpen: _open,
-                )
+              ? (_pages[index].kind == PageKind.topics
+                  ? _TopicSuggestions(
+                      topics: _pages[index].topics,
+                      services: widget.services,
+                    )
+                  : StoryPage(layout: _pages[index], onOpen: _open))
               : _Message(
                   title: 'Τα διάβασες όλα',
                   detail: 'Τράβα προς τα κάτω για νέα άρθρα.',
@@ -226,46 +234,6 @@ class _FeedScreenState extends State<FeedScreen> {
         ),
       ),
     );
-  }
-}
-
-class _FeedPage extends StatelessWidget {
-  const _FeedPage({
-    required this.layout,
-    required this.services,
-    required this.onOpen,
-  });
-
-  final FeedPageLayout layout;
-  final Services services;
-  final ValueChanged<Article> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final items = layout.items;
-    switch (layout.kind) {
-      case PageKind.topics:
-        return _TopicSuggestions(topics: layout.topics, services: services);
-      case PageKind.cover:
-        return CoverCard(article: items.first, onTap: () => onOpen(items.first));
-      case PageKind.twoUp:
-      case PageKind.threeUp:
-        final compact = layout.kind == PageKind.threeUp;
-        return Column(
-          children: [
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
-              Expanded(
-                child: PostCard(
-                  article: items[i],
-                  compact: compact,
-                  onTap: () => onOpen(items[i]),
-                ),
-              ),
-            ],
-          ],
-        );
-    }
   }
 }
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,84 +85,264 @@ class CoverCard extends StatelessWidget {
   }
 }
 
-/// A story card. Full size shows the image above the title; `compact` puts a
-/// thumbnail beside the title for three-up pages.
+/// Title, publisher and excerpt, cut to the height the card gives them: the
+/// title keeps up to [titleLines] lines, the excerpt takes what is left.
+class StoryText extends StatelessWidget {
+  const StoryText({
+    super.key,
+    required this.article,
+    this.titleStyle,
+    this.titleLines = 4,
+    this.excerptLines = 0,
+    this.onDark = false,
+    this.padding = const EdgeInsets.fromLTRB(16, 12, 16, 12),
+  });
+
+  final Article article;
+
+  /// Defaults to the 22 sp post title.
+  final TextStyle? titleStyle;
+  final int titleLines;
+  final int excerptLines;
+  final bool onDark;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    final title = (titleStyle ?? text.headlineMedium!)
+        .copyWith(color: onDark ? Colors.white : null);
+    double lineHeight(TextStyle style) =>
+        scaler.scale(style.fontSize!) * (style.height ?? 1.3);
+    return Padding(
+      padding: padding,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final publisher = math.max(20.0, lineHeight(text.titleSmall!));
+          var room = box.maxHeight;
+          final showPublisher = room >= lineHeight(title) + 6 + publisher;
+          if (showPublisher) room -= 6 + publisher;
+          final lines =
+              (room / lineHeight(title)).floor().clamp(1, titleLines);
+          final painter = TextPainter(
+            text: TextSpan(
+              text: article.title,
+              style: DefaultTextStyle.of(context).style.merge(title),
+            ),
+            maxLines: lines,
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+          )..layout(maxWidth: box.maxWidth);
+          room -= painter.height + 8;
+          painter.dispose();
+          final excerpt = showPublisher && article.excerpt.isNotEmpty
+              ? (room / lineHeight(text.bodyMedium!))
+                  .floor()
+                  .clamp(0, excerptLines)
+              : 0;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Flexible for the one case the count cannot solve: a card
+              // lower than a single line of enlarged text.
+              Flexible(
+                child: Text(
+                  article.title,
+                  style: title,
+                  maxLines: lines,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (showPublisher) ...[
+                const SizedBox(height: 6),
+                PublisherLine(article: article, onDark: onDark),
+              ],
+              if (excerpt > 0) ...[
+                const SizedBox(height: 8),
+                Text(
+                  article.excerpt,
+                  style: text.bodyMedium,
+                  maxLines: excerpt,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Picture above the text; the text alone, centred, without a picture.
 class PostCard extends StatelessWidget {
   const PostCard({
     super.key,
     required this.article,
     required this.onTap,
-    this.compact = false,
+    this.titleStyle,
+    this.excerptLines = 3,
   });
 
   final Article article;
   final VoidCallback onTap;
-  final bool compact;
+  final TextStyle? titleStyle;
+  final int excerptLines;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    // Fewer title lines as the text grows, so a two-up card's body still
-    // fits its share of the page at the Larger text size.
-    final scale = MediaQuery.textScalerOf(context).scale(1);
-    final title = Text(
-      article.title,
-      style: compact ? text.headlineSmall : text.headlineMedium,
-      maxLines: ((compact ? 3 : 4) / scale).floor().clamp(2, 4),
-      overflow: TextOverflow.ellipsis,
+    final body = StoryText(
+      article: article,
+      titleStyle: titleStyle,
+      excerptLines: excerptLines,
     );
-    final body = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+    // Enlarged text takes room from the picture, so titles stay readable.
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return InkWell(
+      onTap: onTap,
+      child: article.hasImage
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 50, child: ArticleImage(article: article)),
+                Expanded(flex: (40 * scale).round(), child: body),
+              ],
+            )
+          : Align(alignment: Alignment.centerLeft, child: body),
+    );
+  }
+}
+
+/// Text beside a square thumbnail.
+class RowCard extends StatelessWidget {
+  const RowCard({super.key, required this.article, required this.onTap});
+
+  final Article article;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Row(
         children: [
-          title,
-          const SizedBox(height: 6),
-          PublisherLine(article: article),
-          if (!compact && article.excerpt.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Flexible(
-              child: Text(
-                article.excerpt,
-                style: text.bodyMedium,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
+          Expanded(
+            child: StoryText(
+              article: article,
+              titleStyle: Theme.of(context).textTheme.headlineSmall,
+              titleLines: 3,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            ),
+          ),
+          if (article.hasImage)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 8, 16, 8),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 96),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: ArticleImage(article: article),
+                ),
               ),
             ),
-          ],
         ],
       ),
     );
-    final Widget content;
-    if (compact) {
-      content = Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+  }
+}
+
+/// Text beside a picture that fills half the row, edge to edge.
+class SplitCard extends StatelessWidget {
+  const SplitCard({
+    super.key,
+    required this.article,
+    required this.onTap,
+    required this.imageFirst,
+    this.titleStyle,
+  });
+
+  final Article article;
+  final VoidCallback onTap;
+  final TextStyle? titleStyle;
+  final bool imageFirst;
+
+  @override
+  Widget build(BuildContext context) {
+    final halves = [
+      Expanded(child: ArticleImage(article: article)),
+      Expanded(
+        child: Center(
+          child: StoryText(
+            article: article,
+            titleStyle: titleStyle,
+            titleLines: 5,
+            excerptLines: 2,
+          ),
+        ),
+      ),
+    ];
+    return InkWell(
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: imageFirst ? halves : halves.reversed.toList(),
+      ),
+    );
+  }
+}
+
+/// Picture filling the card with the text on it.
+class OverlayCard extends StatelessWidget {
+  const OverlayCard({
+    super.key,
+    required this.article,
+    required this.onTap,
+    this.titleStyle,
+  });
+
+  final Article article;
+  final VoidCallback onTap;
+  final TextStyle? titleStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Expanded(child: body),
-          if (article.hasImage)
-            Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: SizedBox(
-                width: 96,
-                height: 96,
-                child: ArticleImage(article: article),
+          ArticleImage(article: article),
+          Align(
+            alignment: Alignment.bottomCenter,
+            // The scrim is as tall as the text plus its top padding, so white
+            // titles read on a bright picture however many lines they take.
+            child: Container(
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0, 0.35, 1],
+                  colors: [
+                    Colors.transparent,
+                    Color(0xA6000000),
+                    Color(0xDD000000),
+                  ],
+                ),
+              ),
+              child: StoryText(
+                article: article,
+                titleStyle: titleStyle,
+                onDark: true,
+                padding: const EdgeInsets.fromLTRB(16, 40, 16, 12),
               ),
             ),
+          ),
         ],
-      );
-    } else if (article.hasImage) {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(flex: 5, child: ArticleImage(article: article)),
-          Flexible(flex: 4, child: body),
-        ],
-      );
-    } else {
-      content = Center(child: body);
-    }
-    return InkWell(onTap: onTap, child: content);
+      ),
+    );
   }
 }
 
@@ -199,20 +381,33 @@ class PublisherLine extends StatelessWidget {
           color: onDark ? Colors.white : null,
         );
     final source = article.source;
-    return Row(
-      children: [
-        SourceMark(source, size: 18),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            source.name,
-            style: style,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+    return LayoutBuilder(
+      builder: (context, box) => Row(
+        children: [
+          SourceMark(source, size: 18),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              source.name,
+              style: style,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        ),
-        Text(' · ${timeAgo(article.date)}', style: style),
-      ],
+          // The name gives way first; the time only when it cannot fit alone.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.max(0, box.maxWidth - 24),
+            ),
+            child: Text(
+              ' · ${timeAgo(article.date)}',
+              style: style,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
