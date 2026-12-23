@@ -46,9 +46,9 @@ class _RoleStepScreenState extends State<RoleStepScreen> {
             ),
             OnboardingHeader(step: 1, onSkip: () => _next(null)),
             const StepTitle(
-              'What describes you best?',
-              subtitle: 'Your role preselects topics. Change them on the next '
-                  'step or whenever you like.',
+              'Τι σε περιγράφει καλύτερα;',
+              subtitle: 'Ο ρόλος προεπιλέγει θέματα. Τα αλλάζεις στο επόμενο '
+                  'βήμα ή όποτε θες.',
             ),
             Expanded(
               child: ListView(
@@ -66,7 +66,7 @@ class _RoleStepScreenState extends State<RoleStepScreen> {
                 ],
               ),
             ),
-            StepFooter(label: 'Continue', onPressed: () => _next(_role)),
+            StepFooter(label: 'Συνέχεια', onPressed: () => _next(_role)),
           ],
         ),
       ),

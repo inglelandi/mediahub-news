@@ -179,26 +179,26 @@ class Prefs extends ChangeNotifier {
 /// whose names match its pattern; "general" preselects none.
 enum ReaderRole {
   business(
-    'Business owner',
-    'Economy, companies, banks, energy',
+    'Επιχειρηματίας',
+    'Οικονομία, Επιχειρήσεις, Τράπεζες, Ενέργεια',
     r'οικονομ|επιχειρ|τραπεζ|ενεργεια|αγορ',
   ),
   founder(
-    'Founder or investor',
-    'Startups, deals, AI, FinTech',
+    'Founder / Επενδυτής',
+    'Startups, Deals, AI, FinTech',
     r'startup|deal|\bai\b|fintech|tech|καινοτομ|επενδ',
   ),
   sustainability(
-    'ESG and sustainability',
-    'Sustainability, energy, climate, mobility',
+    'ESG & Βιωσιμότητα',
+    'Βιωσιμότητα, Ενέργεια, Κλίμα, Mobility',
     r'βιωσιμ|esg|ενεργεια|κλιμα|mobility|περιβαλλον|πρασιν',
   ),
   publicSector(
-    'Public sector',
-    'Politics and government, local authorities, everyday matters',
+    'Δημόσιος τομέας',
+    'Πολιτική & Κυβέρνηση, Αυτοδιοίκηση, Χρηστικά',
     r'πολιτικ|κυβερν|αυτοδιοικ|δημ|χρηστικ',
   ),
-  general('Just keeping up', 'The most important stories from every topic', null);
+  general('Απλά ενημερώνομαι', 'Τα πιο σημαντικά από όλα τα θέματα', null);
 
   const ReaderRole(this.label, this.description, this._pattern);
 
@@ -225,9 +225,9 @@ String foldGreek(String name) {
 
 /// The onboarding's notification choice.
 enum NotificationChoice {
-  breaking('Breaking news only', 'At most 3 a day'),
-  following('What I follow', 'New stories on my topics, as a digest'),
-  none('None', 'Turn them on later from Profile');
+  breaking('Μόνο έκτακτα', 'Το πολύ 3 τη μέρα'),
+  following('Ό,τι ακολουθώ', 'Νέα άρθρα στα θέματά μου, σε σύνοψη'),
+  none('Καμία', 'Τις ενεργοποιείς αργότερα από το Προφίλ');
 
   const NotificationChoice(this.label, this.description);
 
@@ -237,10 +237,10 @@ enum NotificationChoice {
 
 /// The reader's text size, multiplied with the system font-size setting.
 enum TextSize {
-  small(0.85, 'Small'),
-  normal(1.0, 'Default'),
-  large(1.15, 'Large'),
-  larger(1.3, 'Larger');
+  small(0.85, 'Μικρό'),
+  normal(1.0, 'Κανονικό'),
+  large(1.15, 'Μεγάλο'),
+  larger(1.3, 'Πολύ μεγάλο');
 
   const TextSize(this.factor, this.label);
 

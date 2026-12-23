@@ -61,7 +61,7 @@ to be set once the sites' current mobile metrics are known**.
 ## Open Questions
 - [x] The four site URLs: businessvoice.gr, startupper.gr, govnews.gr, greenbusiness.gr (2026-11-18). They share some names ("Νέα", "Ελλάδα", "Επιχειρήσεις") but their top categories are mostly layout helpers ("SLIDER", "Featured 1", "homepage slider"), so the topic picker needs curation, not raw counts.
 - [x] Platform: decided 2026-11-18 — Flutter for Android and iOS (docs/adr/0001-flutter-for-both-platforms.md).
-- [ ] App language(s): the sites' language(s) only, or also English UI?
+- [x] App language(s): Greek only, no English option (decided 2026-12-23).
 - [ ] Should "popular" ever mean most-read (needs view tracking) rather than most posts?
 - [ ] Brand: logo, accent colour, app icon for "Mediahub News".
 - [x] Accounts: Firebase Authentication, e-mail and password (decided 2026-12-21, docs/adr/0003). What an account syncs is still open.

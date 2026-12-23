@@ -85,11 +85,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   static const _months = [
-    'January', 'February', 'March', 'April', 'May', 'June', 'July',
-    'August', 'September', 'October', 'November', 'December',
+    'Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου',
+    'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου',
+    'Δεκεμβρίου',
   ];
 
-  /// "21 December 2026, 09:40" in local time.
+  /// "21 Δεκεμβρίου 2026, 09:40" in local time.
   static String _date(DateTime date) {
     final d = date.toLocal();
     String two(int n) => n.toString().padLeft(2, '0');
@@ -120,7 +121,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   const BackChevron(),
                   const Spacer(),
                   PopupMenuButton<TextSize>(
-                    tooltip: 'Text size',
+                    tooltip: 'Μέγεθος κειμένου',
                     onSelected: prefs.setTextSize,
                     itemBuilder: (_) => [
                       for (final size in TextSize.values)
@@ -135,7 +136,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       height: 44,
                       child: Center(
                         child: Text(
-                          'Aa',
+                          'Αα',
                           style: text.bodyLarge?.copyWith(height: 1),
                         ),
                       ),
@@ -146,7 +147,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     builder: (context, _) {
                       final saved = prefs.isBookmarked(article.key);
                       return IconButton(
-                        tooltip: saved ? 'Remove bookmark' : 'Bookmark',
+                        tooltip: saved ? 'Αφαίρεση από τα αποθηκευμένα' : 'Αποθήκευση',
                         icon: Icon(
                           saved ? Icons.bookmark : Icons.bookmark_outline,
                         ),
@@ -155,7 +156,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     },
                   ),
                   IconButton(
-                    tooltip: 'Share',
+                    tooltip: 'Κοινοποίηση',
                     icon: const Icon(Icons.ios_share),
                     onPressed: _share,
                   ),
@@ -244,7 +245,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         )
                       else if (snapshot.hasError)
                         _Fallback(
-                          message: 'Couldn’t load the article here.',
+                          message: 'Το άρθρο δεν φορτώθηκε εδώ.',
                           onOpen: _openOnSite,
                         )
                       else
@@ -254,7 +255,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         ),
                       if (chips.isNotEmpty) ...[
                         const SectionLabel(
-                          'Topics',
+                          'Θέματα',
                           padding: EdgeInsets.fromLTRB(0, 24, 0, 10),
                         ),
                         Wrap(
@@ -277,7 +278,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: PillButton(
-                            label: 'Open on ${article.source.name}',
+                            label: 'Άνοιγμα στο ${article.source.name}',
                             icon: Icons.open_in_new,
                             height: 40,
                             onPressed: _openOnSite,
@@ -294,7 +295,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const SectionLabel(
-                                'Related stories',
+                                'Σχετικά άρθρα',
                                 padding: EdgeInsets.fromLTRB(0, 28, 0, 4),
                               ),
                               for (final story in stories) ...[
@@ -338,7 +339,7 @@ class _Fallback extends StatelessWidget {
         Text(message, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 12),
         PillButton(
-          label: 'Open on site',
+          label: 'Άνοιγμα στο site',
           icon: Icons.open_in_new,
           filled: true,
           height: 40,

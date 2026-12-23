@@ -14,14 +14,14 @@ class TopicFeedScreen extends StatelessWidget {
   final Services services;
   final MergedTopic topic;
 
-  /// "Business Voice", "Business Voice and GovNews", "A, B and C".
+  /// "Business Voice", "Business Voice και GovNews", "A, B και C".
   String get _sites {
     final names = [
       for (final s in services.sources)
         if (topic.termIds.containsKey(s.id)) s.name,
     ];
     if (names.length <= 1) return names.join();
-    return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+    return '${names.sublist(0, names.length - 1).join(', ')} και ${names.last}';
   }
 
   @override
@@ -53,8 +53,8 @@ class TopicFeedScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     topic.kind == TopicKind.tag
-                                        ? 'Tag'
-                                        : 'Category',
+                                        ? 'Ετικέτα'
+                                        : 'Κατηγορία',
                                     style: text.bodySmall,
                                   ),
                                   const SizedBox(height: 4),
@@ -68,7 +68,7 @@ class TopicFeedScreen extends StatelessWidget {
                               builder: (context, _) {
                                 final following = prefs.isFollowed(topic.key);
                                 return PillButton(
-                                  label: following ? '✓ Following' : 'Follow',
+                                  label: following ? '✓ Ακολουθείς' : 'Ακολούθησε',
                                   filled: !following,
                                   height: 40,
                                   onPressed: () => following
@@ -80,7 +80,7 @@ class TopicFeedScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        Text('From $_sites', style: text.labelMedium),
+                        Text('Από $_sites', style: text.labelMedium),
                       ],
                     ),
                   ),

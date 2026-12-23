@@ -35,28 +35,28 @@ class HelpScreen extends StatelessWidget {
             ),
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: ScreenTitle('Help'),
+              child: ScreenTitle('Βοήθεια'),
             ),
             SettingsCard(
               children: [
                 const SettingsRow(
                   title: 'Mediahub News',
-                  subtitle: 'Version $appVersion',
+                  subtitle: 'Έκδοση $appVersion',
                 ),
                 SettingsRow(
-                  title: 'Contact',
+                  title: 'Επικοινωνία',
                   subtitle: supportEmail,
                   onTap: () => _open(Uri(scheme: 'mailto', path: supportEmail)),
                 ),
                 SettingsRow(
-                  title: 'Privacy policy',
-                  subtitle: 'No ads, no tracking. Your choices stay on your device.',
+                  title: 'Πολιτική απορρήτου',
+                  subtitle: 'Χωρίς διαφημίσεις και παρακολούθηση. Οι επιλογές σου μένουν στη συσκευή σου.',
                   onTap: () => _open(privacyPolicyUrl),
                   last: true,
                 ),
               ],
             ),
-            const SectionLabel('Sources'),
+            const SectionLabel('Πηγές'),
             SettingsCard(
               children: [
                 for (final (i, source) in sources.indexed)

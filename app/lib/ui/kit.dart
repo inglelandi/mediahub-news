@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
+import '../data/preferences.dart' show foldGreek;
 import '../data/topics.dart';
 import 'feed/article_card.dart';
 import 'source_mark.dart';
@@ -58,7 +59,8 @@ class SectionLabel extends StatelessWidget {
     return Padding(
       padding: padding ?? const EdgeInsets.fromLTRB(32, 22, 32, 8),
       child: Text(
-        text.toUpperCase(),
+        // Greek capitals carry no accents.
+        foldGreek(text).toUpperCase(),
         style: Theme.of(context).textTheme.labelLarge,
       ),
     );
@@ -488,7 +490,7 @@ class BackChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: 'Back',
+      tooltip: 'Πίσω',
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints.tightFor(width: 44, height: 44),
       icon: const Icon(Icons.arrow_back_ios_new, size: 22),

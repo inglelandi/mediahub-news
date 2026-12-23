@@ -100,13 +100,13 @@ class _SectionsScreenState extends State<SectionsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ScreenTitle(
-                    'Sections',
+                    'Ενότητες',
                     trailing: _ViewSwitch(prefs: widget.services.prefs),
                   ),
                   const SizedBox(height: 14),
                   SearchField(
                     controller: _controller,
-                    hint: 'Search topics and stories',
+                    hint: 'Αναζήτηση θέματος ή άρθρου',
                     onChanged: _onChanged,
                     onSubmitted: _search,
                     onClear: _query.isEmpty
@@ -132,7 +132,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                           sliver: SliverToBoxAdapter(
                             child: Text(
-                              'What you follow shapes your For You feed.',
+                              'Ό,τι ακολουθείς διαμορφώνει τη ροή στην Αρχική.',
                               style: text.bodySmall,
                             ),
                           ),
@@ -183,7 +183,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
                                       ),
                                       child: Center(
                                         child: PillButton(
-                                          label: 'Search stories',
+                                          label: 'Αναζήτηση στα άρθρα',
                                           icon: Icons.search,
                                           onPressed: () {
                                             FocusScope.of(context).unfocus();
@@ -227,8 +227,8 @@ class _ViewSwitch extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final (boxes, icon, label) in const [
-              (false, Icons.view_list, 'Show as list'),
-              (true, Icons.grid_view, 'Show as boxes'),
+              (false, Icons.view_list, 'Προβολή σε λίστα'),
+              (true, Icons.grid_view, 'Προβολή σε πλαίσια'),
             ])
               IconButton(
                 tooltip: label,
@@ -338,7 +338,7 @@ class TopicRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             PillButton(
-              label: following ? '✓ Following' : 'Follow',
+              label: following ? '✓ Ακολουθείς' : 'Ακολούθησε',
               filled: !following,
               onPressed: () => _toggleFollow(prefs, topic),
             ),
@@ -401,7 +401,7 @@ class _StoryResultsState extends State<_StoryResults> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SectionLabel(
-              'Stories',
+              'Άρθρα',
               padding: EdgeInsets.fromLTRB(0, 22, 0, 8),
             ),
             if (stories.isEmpty)
@@ -409,8 +409,8 @@ class _StoryResultsState extends State<_StoryResults> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
                   repo.errors.isNotEmpty
-                      ? 'Couldn’t search: ${repo.errors.values.first}'
-                      : 'No stories for “${widget.query}”',
+                      ? 'Η αναζήτηση απέτυχε. ${repo.errors.values.first}'
+                      : 'Κανένα άρθρο για «${widget.query}»',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -427,7 +427,7 @@ class _StoryResultsState extends State<_StoryResults> {
                 child: Center(
                   child: _loadingMore
                       ? const CircularProgressIndicator()
-                      : PillButton(label: 'More results', onPressed: _more),
+                      : PillButton(label: 'Περισσότερα', onPressed: _more),
                 ),
               ),
           ],

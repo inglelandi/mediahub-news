@@ -97,6 +97,7 @@ class _FeedScreenState extends State<FeedScreen> {
       });
       if (_controller.hasClients) _controller.jumpToPage(0);
     } catch (e) {
+      if (kDebugMode) debugPrint('feed: refresh failed: $e');
       // The repository has already reset, so stale pages would desync.
       if (mounted) {
         setState(() {
@@ -146,10 +147,11 @@ class _FeedScreenState extends State<FeedScreen> {
     if (_loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (_pages.isEmpty) {
-      final failure = _repo.errors.values.firstOrNull ?? _error?.toString();
+      final failure = _repo.errors.values.firstOrNull ??
+          (_error == null ? null : 'Κάτι πήγε στραβά. Δοκίμασε ξανά.');
       body = _Message(
-        title: failure == null ? 'Nothing to read yet' : 'Couldn’t load',
-        detail: failure ?? 'None of the sites returned posts.',
+        title: failure == null ? 'Δεν υπάρχουν άρθρα ακόμη' : 'Η φόρτωση απέτυχε',
+        detail: failure ?? 'Κανένα από τα sites δεν έστειλε άρθρα.',
         onRetry: _refresh,
       );
     } else {
@@ -167,8 +169,8 @@ class _FeedScreenState extends State<FeedScreen> {
                   onOpen: _open,
                 )
               : _Message(
-                  title: 'You’re all caught up',
-                  detail: 'Pull down to check for new stories.',
+                  title: 'Τα διάβασες όλα',
+                  detail: 'Τράβα προς τα κάτω για νέα άρθρα.',
                   onRetry: _refresh,
                 ),
         ),
@@ -189,7 +191,7 @@ class _FeedScreenState extends State<FeedScreen> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Text(
-                      'Offline · showing the last loaded stories',
+                      'Εκτός σύνδεσης · τα τελευταία άρθρα που φορτώθηκαν',
                       textAlign: TextAlign.center,
                       style: Theme.of(context)
                           .textTheme
@@ -210,7 +212,7 @@ class _FeedScreenState extends State<FeedScreen> {
                     duration: const Duration(milliseconds: 300),
                     child: Center(
                       child: Text(
-                        'Swipe up for more stories',
+                        'Σύρε προς τα πάνω για περισσότερα',
                         style: Theme.of(context)
                             .textTheme
                             .labelSmall
@@ -284,10 +286,10 @@ class _TopicSuggestions extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Topics to follow', style: text.headlineMedium),
+          Text('Θέματα να ακολουθήσεις', style: text.headlineMedium),
           const SizedBox(height: 4),
           Text(
-            'Following a topic brings its stories into your feed.',
+            'Όταν ακολουθείς ένα θέμα, τα άρθρα του μπαίνουν στη ροή σου.',
             style: text.bodyMedium,
           ),
           const SizedBox(height: 16),
@@ -320,7 +322,7 @@ class _TopicSuggestions extends StatelessWidget {
                   builder: (_) => TopicPickerScreen(services: services),
                 ),
               ),
-              child: const Text('All topics'),
+              child: const Text('Όλα τα θέματα'),
             ),
           ),
         ],
@@ -353,7 +355,7 @@ class _Message extends StatelessWidget {
             const SizedBox(height: 8),
             Text(detail, style: text.bodyMedium, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('Refresh')),
+            FilledButton(onPressed: onRetry, child: const Text('Ανανέωση')),
           ],
         ),
       ),

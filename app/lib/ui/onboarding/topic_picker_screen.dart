@@ -82,15 +82,15 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    firstRun ? 'Pick your topics' : 'Your topics',
+                    firstRun ? 'Διάλεξε θέματα' : 'Τα θέματά σου',
                     style: text.displaySmall?.copyWith(fontSize: 30),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     firstRun && role != null
-                        ? 'We preselected topics for “${role.label}”. '
-                            'Keep at least ${widget.minimum}.'
-                        : 'Pick at least ${widget.minimum} to continue',
+                        ? 'Προεπιλέξαμε θέματα για «${role.label}». '
+                            'Κράτα τουλάχιστον ${widget.minimum}.'
+                        : 'Διάλεξε τουλάχιστον ${widget.minimum} για να συνεχίσεις',
                     style: text.bodySmall?.copyWith(fontSize: 15),
                   ),
                 ],
@@ -104,7 +104,7 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
                   if (popular == null) {
                     return Center(
                       child: snapshot.hasError
-                          ? Text('Couldn’t load topics: ${snapshot.error}')
+                          ? const Text('Τα θέματα δεν φορτώθηκαν. Δοκίμασε ξανά.')
                           : const CircularProgressIndicator(),
                     );
                   }
@@ -148,8 +148,8 @@ class _TopicPickerScreenState extends State<TopicPickerScreen> {
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                         child: PrimaryButton(
                           label: enough
-                              ? 'Continue · $count topics'
-                              : 'Pick ${widget.minimum - count} more',
+                              ? 'Συνέχεια · $count θέματα'
+                              : 'Διάλεξε ακόμη ${widget.minimum - count}',
                           onPressed: enough ? () => _finish(popular) : null,
                         ),
                       ),
@@ -283,7 +283,7 @@ class TopicTile extends StatelessWidget {
                 top: 0,
                 right: 0,
                 child: IconButton(
-                  tooltip: selected ? 'Following' : 'Follow',
+                  tooltip: selected ? 'Ακολουθείς' : 'Ακολούθησε',
                   isSelected: selected,
                   icon: Icon(
                     selected ? Icons.check_circle : Icons.add_circle_outline,

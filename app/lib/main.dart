@@ -22,6 +22,7 @@ Future<void> main() async {
   try {
     await Firebase.initializeApp();
     auth = FirebaseAuth.instance;
+    await auth.setLanguageCode('el');
   } catch (e) {
     // No google-services.json yet (docs/release.md section 7): the account
     // rows show as unavailable and the rest of the app runs as before.
@@ -54,6 +55,11 @@ class MediahubApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         title: 'Mediahub News',
         debugShowCheckedModeBanner: false,
+        // Greek only, whatever the phone's language: this also covers the
+        // texts Flutter supplies itself, such as the copy and paste menu.
+        locale: const Locale('el'),
+        supportedLocales: const [Locale('el')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: prefs.themeMode,
