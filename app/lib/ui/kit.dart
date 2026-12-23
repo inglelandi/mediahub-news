@@ -446,31 +446,35 @@ class Segmented<T> extends StatelessWidget {
         children: [
           for (final entry in options.entries)
             Expanded(
-              child: Material(
-                color: entry.key == selected
-                    ? scheme.surfaceContainerHighest
-                    : Colors.transparent,
-                elevation: entry.key == selected ? 1 : 0,
-                shadowColor: Colors.black26,
-                borderRadius: BorderRadius.circular(9),
-                child: InkWell(
-                  onTap: () => onChanged(entry.key),
+              child: Semantics(
+                button: true,
+                selected: entry.key == selected,
+                child: Material(
+                  color: entry.key == selected
+                      ? scheme.surfaceContainerHighest
+                      : Colors.transparent,
+                  elevation: entry.key == selected ? 1 : 0,
+                  shadowColor: Colors.black26,
                   borderRadius: BorderRadius.circular(9),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 36),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Text(
-                      entry.value,
-                      textAlign: TextAlign.center,
-                      style: text.titleMedium?.copyWith(
-                        fontSize: 14,
-                        fontWeight: entry.key == selected
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                        color: entry.key == selected
-                            ? scheme.onSurface
-                            : scheme.onSurfaceVariant,
+                  child: InkWell(
+                    onTap: () => onChanged(entry.key),
+                    borderRadius: BorderRadius.circular(9),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 36),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(
+                        entry.value,
+                        textAlign: TextAlign.center,
+                        style: text.titleMedium?.copyWith(
+                          fontSize: 14,
+                          fontWeight: entry.key == selected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: entry.key == selected
+                              ? scheme.onSurface
+                              : scheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),

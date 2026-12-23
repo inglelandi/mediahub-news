@@ -44,6 +44,7 @@ class Article {
     this.tagIds = const [],
     this.categories = const [],
     this.tags = const [],
+    this.views = 0,
     this.bodyHtml,
   });
 
@@ -61,6 +62,9 @@ class Article {
   final List<int> tagIds;
   final List<Topic> categories;
   final List<Topic> tags;
+
+  /// Views on the site; 0 when the response did not include them.
+  final int views;
 
   /// Full article HTML; null in feed lists, present after `WpApi.post`.
   final String? bodyHtml;
@@ -96,6 +100,7 @@ class Article {
       tagIds: _ints(json['tags']),
       categories: _topics(bridge?['categories']),
       tags: _topics(bridge?['tags']),
+      views: (json['views'] as num?)?.toInt() ?? 0,
       bodyHtml: json['content'] == null ? null : _rendered(json['content']),
     );
   }

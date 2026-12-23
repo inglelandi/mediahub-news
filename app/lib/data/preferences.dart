@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../sources.dart';
+import 'feed_repository.dart' show FeedSort;
 import 'models.dart';
 import 'sections.dart';
 import 'topics.dart';
@@ -23,6 +24,7 @@ class Prefs extends ChangeNotifier {
   static const _sourcesKey = 'enabled_sources';
   static const _notificationsKey = 'notifications';
   static const _sectionsAsBoxesKey = 'sections_as_boxes';
+  static const _feedSortKey = 'feed_sort';
 
   final SharedPreferences _store;
   final List<MergedTopic> _followed;
@@ -129,6 +131,16 @@ class Prefs extends ChangeNotifier {
 
   Future<void> setSectionsAsBoxes(bool boxes) async {
     await _store.setBool(_sectionsAsBoxesKey, boxes);
+    notifyListeners();
+  }
+
+  /// The order the home feed was last left in.
+  FeedSort get feedSort =>
+      FeedSort.values.asNameMap()[_store.getString(_feedSortKey)] ??
+      FeedSort.relevant;
+
+  Future<void> setFeedSort(FeedSort sort) async {
+    await _store.setString(_feedSortKey, sort.name);
     notifyListeners();
   }
 

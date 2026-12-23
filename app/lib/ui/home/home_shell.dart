@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/feed_repository.dart';
 import '../../services.dart';
 import '../feed/feed_screen.dart';
+import '../kit.dart';
 import '../profile/profile_screen.dart';
 import '../saved/saved_screen.dart';
 import '../sections/sections_screen.dart';
@@ -33,16 +34,34 @@ class _HomeShellState extends State<HomeShell> {
             listenable: prefs,
             builder: (context, _) {
               final followed = prefs.followed;
-              // A new key when the followed topics or the enabled sites
-              // change rebuilds the feed.
+              final sort = prefs.feedSort;
+              // A new key when the order, the followed topics or the enabled
+              // sites change rebuilds the feed.
               final key = [
+                sort.name,
                 for (final t in followed) t.key,
                 for (final s in widget.services.enabledSources) s.id,
               ].join('|');
-              return FeedScreen(
-                key: ValueKey(key),
-                services: widget.services,
-                query: FeedQuery.forYou(followed),
+              return SafeArea(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                      child: Segmented<FeedSort>(
+                        options: {for (final s in FeedSort.values) s: s.label},
+                        selected: sort,
+                        onChanged: prefs.setFeedSort,
+                      ),
+                    ),
+                    Expanded(
+                      child: FeedScreen(
+                        key: ValueKey(key),
+                        services: widget.services,
+                        query: FeedQuery.forYou(followed, sort: sort),
+                      ),
+                    ),
+                  ],
+                ),
               );
             },
           ),
