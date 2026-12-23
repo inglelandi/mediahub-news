@@ -18,7 +18,7 @@ documented, not done. Nothing is uploaded to a store by Claude; the owner upload
 | Android application ID / iOS bundle ID | Permanent once the first build is uploaded to Play; the current `com.mediahubnews.mediahub_news` is the template placeholder and has an underscore iOS cannot use | `com.mediahubnews.app` on both platforms |
 | Accent colour | Icon, splash, links, chips; the current `#D62828` is close to Flipboard's red, which the PRD lists as a brand-confusion risk | a non-red accent |
 | Icon mark | One SVG source drives every icon size on both platforms | a simple geometric "M" mark; or the owner's logo file |
-| Listing language | Play listing texts and screenshots; content is Greek, app UI is English | Greek default listing plus an English translation |
+| Listing language | Play listing texts and screenshots; content and app UI are Greek | Greek default listing plus an English translation |
 
 ## Patterns to Mirror
 | Category | Source | Pattern |

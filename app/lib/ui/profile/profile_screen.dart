@@ -33,10 +33,10 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const ScreenTitle('Profile', trailing: BrandLogo()),
+                    const ScreenTitle('Προφίλ', trailing: BrandLogo()),
                     const SizedBox(height: 4),
                     Text(
-                      'Settings are kept on this device.',
+                      'Οι ρυθμίσεις αποθηκεύονται σε αυτή τη συσκευή.',
                       style: text.bodySmall,
                     ),
                   ],
@@ -49,7 +49,7 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'My topics',
+                          'Τα θέματά μου',
                           style: text.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
@@ -64,7 +64,7 @@ class ProfileScreen extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(4),
                           child: Text(
-                            'Edit',
+                            'Επεξεργασία',
                             style: text.bodySmall?.copyWith(
                               fontWeight: FontWeight.w500,
                               color: scheme.onSurface,
@@ -76,7 +76,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   if (prefs.followed.isEmpty)
-                    Text('No topics yet', style: text.labelMedium)
+                    Text('Δεν ακολουθείς θέματα ακόμη', style: text.labelMedium)
                   else
                     Wrap(
                       spacing: 8,
@@ -105,19 +105,19 @@ class ProfileScreen extends StatelessWidget {
                     ),
                 ],
               ),
-              const SectionLabel('Account'),
+              const SectionLabel('Λογαριασμός'),
               SettingsCard(children: [AccountRows(auth: services.auth)]),
-              const SectionLabel('Reading'),
+              const SectionLabel('Ανάγνωση'),
               SettingsCard(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 children: [
-                  Text('Appearance', style: text.titleMedium),
+                  Text('Εμφάνιση', style: text.titleMedium),
                   const SizedBox(height: 8),
                   Segmented<ThemeMode>(
                     options: const {
-                      ThemeMode.system: 'System',
-                      ThemeMode.light: 'Light',
-                      ThemeMode.dark: 'Dark',
+                      ThemeMode.system: 'Αυτόματη',
+                      ThemeMode.light: 'Φωτεινή',
+                      ThemeMode.dark: 'Σκούρα',
                     },
                     selected: prefs.themeMode,
                     onChanged: prefs.setThemeMode,
@@ -125,10 +125,10 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   Divider(height: 1, color: scheme.outlineVariant),
                   const SizedBox(height: 12),
-                  Text('Text size', style: text.titleMedium),
+                  Text('Μέγεθος κειμένου', style: text.titleMedium),
                   Row(
                     children: [
-                      Text('A', style: text.bodyLarge?.copyWith(fontSize: 13)),
+                      Text('Α', style: text.bodyLarge?.copyWith(fontSize: 13)),
                       Expanded(
                         child: Slider(
                           value: prefs.textSize.index.toDouble(),
@@ -140,21 +140,21 @@ class ProfileScreen extends StatelessWidget {
                               prefs.setTextSize(TextSize.values[v.round()]),
                         ),
                       ),
-                      Text('A', style: text.bodyLarge?.copyWith(fontSize: 22)),
+                      Text('Α', style: text.bodyLarge?.copyWith(fontSize: 22)),
                     ],
                   ),
                 ],
               ),
-              const SectionLabel('About'),
+              const SectionLabel('Σχετικά'),
               SettingsCard(
                 children: [
                   SettingsRow(
-                    title: 'Help',
+                    title: 'Βοήθεια',
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(builder: (_) => const HelpScreen()),
                     ),
                   ),
-                  const SettingsRow(title: 'Version', value: appVersion, last: true),
+                  const SettingsRow(title: 'Έκδοση', value: appVersion, last: true),
                 ],
               ),
             ],

@@ -31,24 +31,24 @@ final List<Source> sources = [
     id: 'businessvoice',
     name: 'Business Voice',
     baseUrl: Uri.parse('https://businessvoice.gr'),
-    description: 'Economy and business',
+    description: 'Οικονομία και επιχειρήσεις',
   ),
   Source(
     id: 'startupper',
     name: 'Startupper',
     baseUrl: Uri.parse('https://startupper.gr'),
-    description: 'Startups and innovation',
+    description: 'Startups και καινοτομία',
   ),
   Source(
     id: 'govnews',
     name: 'GovNews',
     baseUrl: Uri.parse('https://govnews.gr'),
-    description: 'Politics, government, local authorities',
+    description: 'Πολιτική, κυβέρνηση, αυτοδιοίκηση',
   ),
   Source(
     id: 'greenbusiness',
     name: 'Green Business',
     baseUrl: Uri.parse('https://greenbusiness.gr'),
-    description: 'Sustainability and energy',
+    description: 'Βιωσιμότητα και ενέργεια',
   ),
 ];

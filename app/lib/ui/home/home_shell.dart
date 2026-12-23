@@ -66,10 +66,10 @@ class _NavBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static const _tabs = [
-    (Icons.home_outlined, 'Home'),
-    (Icons.grid_view_outlined, 'Sections'),
-    (Icons.bookmark_outline, 'Saved'),
-    (Icons.person_outline, 'Profile'),
+    (Icons.home_outlined, 'Αρχική'),
+    (Icons.grid_view_outlined, 'Ενότητες'),
+    (Icons.bookmark_outline, 'Βιβλιοθήκη'),
+    (Icons.person_outline, 'Προφίλ'),
   ];
 
   @override

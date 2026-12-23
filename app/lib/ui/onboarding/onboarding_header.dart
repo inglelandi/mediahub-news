@@ -24,7 +24,7 @@ class OnboardingHeader extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Step $step of $steps', style: text.bodySmall),
+                child: Text('Βήμα $step από $steps', style: text.bodySmall),
               ),
               if (onSkip != null)
                 TextButton(
@@ -34,7 +34,7 @@ class OnboardingHeader extends StatelessWidget {
                     minimumSize: const Size(44, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: const Text('Skip'),
+                  child: const Text('Παράλειψη'),
                 ),
             ],
           ),

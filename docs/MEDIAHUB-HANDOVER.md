@@ -11,7 +11,7 @@ Everything a new Claude Code session or a new project folder needs to continue t
 - **Sites:** businessvoice.gr, startupper.gr, govnews.gr, greenbusiness.gr. Listed in `app/lib/sources.dart`.
 - **Backend:** each site's WordPress REST API plus the `wordpress/mediahub-bridge` plugin (active on all four since 2026-11-18), which makes one request return a card-ready post (`mediahub` field with image, author, reading time). No own server. Accounts live in Firebase Authentication (e-mail + password, ADR 0003).
 - **Readers:** mobile readers of the four sites who want one app instead of four websites.
-- **Content language:** Greek. **UI language:** English for now; Greek / English / both is still undecided.
+- **Content language:** Greek. **UI language:** Greek only, no language option (decided 2026-12-23).
 - **Application ID:** `com.mediahubnews.app` on both platforms. **Version:** `1.0.0+1` in `app/pubspec.yaml`.
 - **Repo:** private GitHub `inglelandi/mediahub-news`. Local checkout: `C:\Users\User\Documents\app skill plugins` (git root; the Flutter app is under `app/`).
 - **Design canvas:** the owner's Claude artifact `https://claude.ai/artifact/W5UPHwVZrHJNa64JMtx46L`. Every screen except the home feed follows it (see §5).
@@ -136,7 +136,6 @@ Feature branches were left in place on GitHub; none is needed any more.
 - Create the Android upload key and upload the first release (`docs/release.md` §1–3). iOS needs a Mac or a macOS CI runner (§5).
 - Create the Firebase project and add `google-services.json` so accounts work on a device (`docs/release.md` §7).
 - Name the support e-mail and publish the privacy policy. `app/lib/ui/profile/help_screen.dart` still has placeholders (the privacy URL currently guesses `https://businessvoice.gr/mediahub-news-privacy/`), and `docs/store/privacy-policy.md` and `play-listing.md` still say "[publisher e-mail address]".
-- Decide the UI language (English, Greek or both).
 
 **Code follow-ups**
 - Topic lists still offer topics of a site the reader disabled in onboarding, which then open an empty feed (flagged by the PR #9 session).

@@ -39,9 +39,9 @@ class SavedScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
                   child: ScreenTitle(
-                    'Saved',
+                    'Βιβλιοθήκη',
                     trailing: Text(
-                      '${saved.length} saved',
+                      '${saved.length} ${saved.length == 1 ? 'αποθηκευμένο' : 'αποθηκευμένα'}',
                       style: text.bodySmall,
                     ),
                   ),
@@ -52,7 +52,7 @@ class SavedScreen extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.all(32),
                             child: Text(
-                              'Tap the bookmark on a story to keep it here',
+                              'Πάτα τον σελιδοδείκτη σε ένα άρθρο για να το κρατήσεις εδώ',
                               style: text.titleLarge,
                               textAlign: TextAlign.center,
                             ),
@@ -91,9 +91,12 @@ class SavedScreen extends StatelessWidget {
                                     color: text.bodySmall?.color,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    'Swipe to remove · available offline',
-                                    style: text.bodySmall,
+                                  Flexible(
+                                    child: Text(
+                                      'Σύρε για αφαίρεση · διαθέσιμα εκτός '
+                                      'σύνδεσης',
+                                      style: text.bodySmall,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -110,7 +113,7 @@ class SavedScreen extends StatelessWidget {
   }
 }
 
-/// "Offline" once the body is cached, else the relative time.
+/// "Εκτός σύνδεσης" once the body is cached, else the relative time.
 class _Meta extends StatelessWidget {
   const _Meta({required this.article});
 
@@ -128,7 +131,7 @@ class _Meta extends StatelessWidget {
           color: style?.color,
         ),
         const SizedBox(width: 6),
-        Text(offline ? 'Offline' : timeAgo(article.date), style: style),
+        Text(offline ? 'Εκτός σύνδεσης' : timeAgo(article.date), style: style),
       ],
     );
   }
@@ -150,7 +153,7 @@ class _RemoveBackground extends StatelessWidget {
           const Icon(Icons.delete_outline, color: Colors.white, size: 20),
           const SizedBox(height: 4),
           Text(
-            'Remove',
+            'Αφαίρεση',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w500,

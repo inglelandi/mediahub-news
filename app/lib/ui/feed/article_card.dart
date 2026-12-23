@@ -5,16 +5,16 @@ import '../../data/models.dart';
 import '../source_mark.dart';
 import '../theme.dart';
 
-/// "2h", "5d" or "18 Nov", as Flipboard shows next to the publisher.
+/// "2 ώ.", "5 ημ." or "18 Νοε", as Flipboard shows next to the publisher.
 String timeAgo(DateTime date, {DateTime? now}) {
   final diff = (now ?? DateTime.now()).toUtc().difference(date.toUtc());
-  if (diff.inMinutes < 1) return 'now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m';
-  if (diff.inHours < 24) return '${diff.inHours}h';
-  if (diff.inDays < 7) return '${diff.inDays}d';
+  if (diff.inMinutes < 1) return 'τώρα';
+  if (diff.inMinutes < 60) return '${diff.inMinutes} λ.';
+  if (diff.inHours < 24) return '${diff.inHours} ώ.';
+  if (diff.inDays < 7) return '${diff.inDays} ημ.';
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν',
+    'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ',
   ];
   final local = date.toLocal();
   return '${local.day} ${months[local.month - 1]}';

@@ -51,9 +51,9 @@ class _SourcesStepScreenState extends State<SourcesStepScreen> {
           children: [
             OnboardingHeader(step: 3, onSkip: () => _start(save: false)),
             const StepTitle(
-              'Sources and notifications',
-              subtitle: 'You read all four sites in one place. '
-                  'Turn off any you don’t want.',
+              'Πηγές και ειδοποιήσεις',
+              subtitle: 'Διαβάζεις και τα 4 sites του ομίλου σε ένα σημείο. '
+                  'Κλείσε όποιο δεν θέλεις.',
             ),
             Expanded(
               child: ListView(
@@ -96,7 +96,7 @@ class _SourcesStepScreenState extends State<SourcesStepScreen> {
                       ),
                     ),
                   const SectionLabel(
-                    'Notifications',
+                    'Ειδοποιήσεις',
                     padding: EdgeInsets.fromLTRB(0, 24, 0, 10),
                   ),
                   for (final choice in NotificationChoice.values) ...[
@@ -111,15 +111,15 @@ class _SourcesStepScreenState extends State<SourcesStepScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'The app doesn’t send notifications yet. Your choice is '
-                      'kept for when it does.',
+                      'Η εφαρμογή δεν στέλνει ακόμη ειδοποιήσεις. Κρατάμε την '
+                      'επιλογή σου για τότε που θα στέλνει.',
                       style: text.bodySmall,
                     ),
                   ),
                 ],
               ),
             ),
-            StepFooter(label: 'Start', onPressed: _start),
+            StepFooter(label: 'Ξεκίνα', onPressed: _start),
           ],
         ),
       ),
