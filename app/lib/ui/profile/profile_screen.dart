@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/preferences.dart';
+import '../../data/topics.dart';
 import '../../services.dart';
 import '../kit.dart';
 import '../onboarding/topic_picker_screen.dart';
@@ -78,31 +79,7 @@ class ProfileScreen extends StatelessWidget {
                   if (prefs.followed.isEmpty)
                     Text('Δεν ακολουθείς θέματα ακόμη', style: text.labelMedium)
                   else
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final topic in prefs.followed)
-                          Container(
-                            constraints: const BoxConstraints(minHeight: 32),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: scheme.onSurface,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              topic.label,
-                              style: text.bodySmall?.copyWith(
-                                height: 1.2,
-                                color: scheme.surface,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+                    FollowedTopics(topics: prefs.followed),
                 ],
               ),
               const SectionLabel('Λογαριασμός'),
@@ -158,6 +135,80 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The followed topics as chips: the first [collapsedCount], then a "+N" chip
+/// that shows the rest. The Profile tab stays alive in the background, so an
+/// open list also gets a chip that closes it.
+class FollowedTopics extends StatefulWidget {
+  const FollowedTopics({super.key, required this.topics});
+
+  static const collapsedCount = 5;
+
+  final List<MergedTopic> topics;
+
+  @override
+  State<FollowedTopics> createState() => _FollowedTopicsState();
+}
+
+class _FollowedTopicsState extends State<FollowedTopics> {
+  var _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final topics = widget.topics;
+    final hidden = topics.length - FollowedTopics.collapsedCount;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final topic in _expanded
+            ? topics
+            : topics.take(FollowedTopics.collapsedCount))
+          _ProfileChip(topic.label),
+        if (hidden > 0)
+          _ProfileChip(
+            _expanded ? 'Λιγότερα' : '+$hidden',
+            onTap: () => setState(() => _expanded = !_expanded),
+          ),
+      ],
+    );
+  }
+}
+
+/// A topic, filled; or with [onTap] an action, outlined.
+class _ProfileChip extends StatelessWidget {
+  const _ProfileChip(this.label, {this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isAction = onTap != null;
+    return Material(
+      color: isAction ? Colors.transparent : scheme.onSurface,
+      shape: StadiumBorder(
+        side: isAction ? BorderSide(color: scheme.outline) : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  height: 1.2,
+                  color: isAction ? scheme.onSurface : scheme.surface,
+                ),
           ),
         ),
       ),
