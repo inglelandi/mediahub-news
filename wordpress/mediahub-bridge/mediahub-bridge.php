@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Mediahub Bridge
- * Description: Adds a compact "mediahub" field to posts in the REST API so the Mediahub News app can draw a feed card from one request.
- * Version: 0.1.0
+ * Description: Adds a compact "mediahub" field to posts in the REST API so the Mediahub News app can draw a feed card from one request, and lets the app ask for the most viewed posts.
+ * Version: 0.2.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -30,6 +30,44 @@ function mediahub_bridge_register_field() {
 	);
 }
 add_action( 'rest_api_init', 'mediahub_bridge_register_field' );
+
+/**
+ * Declare the "mediahub_sort" parameter of the posts collection.
+ *
+ * @param array $params Collection parameters.
+ * @return array
+ */
+function mediahub_bridge_collection_params( $params ) {
+	$params['mediahub_sort'] = array(
+		'description' => __( 'Set to "views", together with "after", for the most viewed posts first.', 'mediahub-bridge' ),
+		'type'        => 'string',
+		'enum'        => array( 'views' ),
+	);
+	return $params;
+}
+add_filter( 'rest_post_collection_params', 'mediahub_bridge_collection_params' );
+
+/**
+ * Sort by the view count WP-PostViews keeps in the "views" post meta.
+ *
+ * Only with "after", so a public request cannot sort the whole archive.
+ *
+ * @param array           $args    WP_Query arguments.
+ * @param WP_REST_Request $request The request.
+ * @return array
+ */
+function mediahub_bridge_sort_by_views( $args, $request ) {
+	if ( 'views' !== $request['mediahub_sort'] || empty( $request['after'] ) ) {
+		return $args;
+	}
+	$args['meta_key'] = 'views'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- "after" bounds the rows.
+	$args['orderby']  = array(
+		'meta_value_num' => 'DESC',
+		'date'           => 'DESC',
+	);
+	return $args;
+}
+add_filter( 'rest_post_query', 'mediahub_bridge_sort_by_views', 10, 2 );
 
 /**
  * Build the card data for one post.

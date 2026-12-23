@@ -6,22 +6,39 @@ import 'models.dart';
 import 'topics.dart';
 import 'wp_api.dart';
 
+/// The orders the home feed offers, with the label of each.
+enum FeedSort {
+  /// Recency x relevance to the followed topics.
+  relevant('Για σένα'),
+
+  /// Most viewed on the sites over the last [FeedRepository.popularWindow].
+  popular('Δημοφιλή'),
+  newest('Νεότερα');
+
+  const FeedSort(this.label);
+
+  final String label;
+}
+
 /// What a feed shows: the personalised For You feed, one topic, or search
 /// results.
 class FeedQuery {
-  const FeedQuery.forYou(this.followed)
+  const FeedQuery.forYou(this.followed, {this.sort = FeedSort.relevant})
       : topic = null,
         search = null;
   const FeedQuery.topic(MergedTopic this.topic)
       : followed = const [],
+        sort = FeedSort.relevant,
         search = null;
   const FeedQuery.search(String this.search)
       : followed = const [],
+        sort = FeedSort.relevant,
         topic = null;
 
   final List<MergedTopic> followed;
   final MergedTopic? topic;
   final String? search;
+  final FeedSort sort;
 
   bool get isForYou => topic == null && search == null;
 }
@@ -41,13 +58,17 @@ class _Stream {
   final String? search;
   int offset = 0;
   bool exhausted = false;
+
+  /// The article that ranks last in the latest batch, when the feed has a
+  /// strict order; null when the last request failed.
+  Article? last;
 }
 
 /// Merges posts from several sites into one list, batch by batch. Flipboard
 /// fetches 10 items first and 20 per load after that; the same numbers are
 /// used here per stream. For You ranks by recency x relevance to the followed
 /// topics (docs/flipboard-reference.md section 10); a topic feed is newest
-/// first.
+/// first. The other two [FeedSort]s keep a strict order across the sites.
 class FeedRepository {
   FeedRepository(
     this._api,
@@ -68,7 +89,14 @@ class FeedRepository {
   final List<_Stream> _streams;
   final FeedCache? _cache;
 
+  /// Older stories would otherwise fill the most-viewed feed for good.
+  static const popularWindow = Duration(days: 7);
+
   final List<Article> _items = [];
+
+  /// Loaded, but a site may still have something that ranks above them.
+  final List<Article> _held = [];
+  DateTime? _popularSince;
   final Set<String> _seenLinks = {};
   final Map<String, String> _errors = {};
   bool _loading = false;
@@ -79,7 +107,7 @@ class FeedRepository {
   /// Last error per source id; empty when every site answered.
   Map<String, String> get errors => Map.unmodifiable(_errors);
 
-  bool get hasMore => _streams.any((s) => !s.exhausted);
+  bool get hasMore => _held.isNotEmpty || _streams.any((s) => !s.exhausted);
   bool get isLoading => _loading;
 
   /// True when the items are the stored feed because no site answered.
@@ -102,6 +130,8 @@ class FeedRepository {
         continue;
       }
       streams.add(_Stream(source));
+      // The other orders ignore what is followed, and this stream has it all.
+      if (query.sort != FeedSort.relevant) continue;
       final categories = <int>{};
       final tags = <int>{};
       for (final followed in query.followed) {
@@ -120,22 +150,31 @@ class FeedRepository {
   /// Starts over: clears everything and loads the first batch.
   Future<void> refresh() async {
     _items.clear();
+    _held.clear();
     _seenLinks.clear();
     _errors.clear();
     for (final s in _streams) {
       s.offset = 0;
       s.exhausted = false;
+      s.last = null;
+    }
+    if (query.sort == FeedSort.popular) {
+      // On the hour, so readers share the sites' cached responses, and fixed
+      // until the next refresh, so the offsets stay valid.
+      final since = _clock().toUtc().subtract(popularWindow);
+      _popularSince =
+          DateTime.utc(since.year, since.month, since.day, since.hour);
     }
     _fromCache = false;
     await _loadBatch(firstPageSize);
     final cache = _cache;
     if (cache == null) return;
     if (_items.isNotEmpty) {
-      await cache.save(_items);
+      await cache.save(_items, query.sort);
     } else if (_errors.isNotEmpty) {
       // Nothing came through: show what loaded last time, and let the end
       // page's refresh retry rather than paging into the same failures.
-      _items.addAll(cache.load());
+      _items.addAll(cache.load(query.sort));
       _fromCache = _items.isNotEmpty;
       for (final s in _streams) {
         s.exhausted = true;
@@ -151,6 +190,7 @@ class FeedRepository {
     if (_loading) return const [];
     _loading = true;
     try {
+      if (query.sort != FeedSort.relevant) return await _loadInOrder(perPage);
       final pending = _streams.where((s) => !s.exhausted).toList();
       final results = await Future.wait(pending.map((s) => _fetch(s, perPage)));
       final batch = [
@@ -180,6 +220,40 @@ class FeedRepository {
     } finally {
       _loading = false;
     }
+  }
+
+  /// Shows an article only once no site can still send one that ranks above
+  /// it, so the order holds from page to page although one site posts eighty
+  /// stories a day and another one.
+  Future<List<Article>> _loadInOrder(int perPage) async {
+    // A site with articles on hold has nothing to add before those are shown.
+    final pending = _streams
+        .where((s) => !s.exhausted && !_held.contains(s.last))
+        .toList();
+    final results = await Future.wait(pending.map((s) => _fetch(s, perPage)));
+    for (var i = 0; i < pending.length; i++) {
+      final list = results[i]..sort(_compare);
+      pending[i].last = list.lastOrNull;
+      _held.addAll(list.where((a) => _seenLinks.add(a.link.toString())));
+    }
+    _held.sort(_compare);
+    final limits = [
+      for (final s in _streams)
+        if (!s.exhausted) ?s.last,
+    ];
+    final ready = _held
+        .takeWhile((a) => limits.every((limit) => _compare(a, limit) <= 0))
+        .toList();
+    _held.removeRange(0, ready.length);
+    _items.addAll(ready);
+    return ready;
+  }
+
+  /// Most viewed or newest first; equal views fall back to newest.
+  int _compare(Article a, Article b) {
+    final byViews =
+        query.sort == FeedSort.popular ? b.views.compareTo(a.views) : 0;
+    return byViews != 0 ? byViews : b.date.compareTo(a.date);
   }
 
   /// recency x relevance: recency = 1 / (1 + ageHours / 12).
@@ -233,6 +307,7 @@ class FeedRepository {
         categories: stream.categories,
         tags: stream.tags,
         search: stream.search,
+        mostViewedSince: _popularSince,
       );
       _errors.remove(stream.source.id);
       stream.offset += list.length;
@@ -240,7 +315,7 @@ class FeedRepository {
       return list;
     } on WpApiException catch (e) {
       _errors[stream.source.id] = e.message;
-      return const [];
+      return [];
     }
   }
 }

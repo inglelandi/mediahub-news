@@ -5,7 +5,7 @@ each of the four sites and activate it. It adds nothing to the database and no a
 
 Everything else the app needs is already in WordPress core's REST API. The plugin only adds a
 `mediahub` field to posts so a feed card (image, author, category and tag names) needs one
-request instead of three.
+request instead of three, and a `mediahub_sort=views` parameter for the most viewed posts.
 
 ## Requests the app makes (per site)
 
@@ -14,6 +14,13 @@ Feed page (20 items, newest first, card-ready):
 /wp-json/wp/v2/posts?per_page=20&page=1&_fields=id,date,link,title,excerpt,categories,tags,mediahub
 ```
 Feed for followed topics: add `&categories=3,7` and/or `&tags=12,40`.
+
+Most viewed posts since a moment (bridge 0.2.0 or later):
+```
+/wp-json/wp/v2/posts?mediahub_sort=views&after=2026-12-16T08:00:00.000Z&per_page=20&offset=0&_fields=id,date_gmt,link,title,excerpt,categories,tags,mediahub,views
+```
+The counts come from the WP-PostViews plugin, active on all four sites, which also adds the
+`views` field. Without `after` the sort is ignored. Reading in the app does not add a view.
 
 Search: add `&search=words`.
 

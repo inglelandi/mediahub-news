@@ -45,6 +45,7 @@ void main() {
   setUp(requests.clear);
   spreadTests();
   rankingTests();
+  sortTests();
 
   test('refresh merges sites newest first, dedupes links, keeps errors', () async {
     final repo = FeedRepository(
@@ -277,3 +278,120 @@ void rankingTests() {
 }
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
+
+/// Two sites with their own posting rhythm, answering offset, per_page and
+/// mediahub_sort like WordPress with bridge 0.2.0.
+void sortTests() {
+  final now = DateTime.utc(2026, 12, 23, 10, 40);
+  final sites = [
+    Source(id: 'busy', name: 'Busy', baseUrl: Uri.parse('https://busy.test')),
+    Source(id: 'slow', name: 'Slow', baseUrl: Uri.parse('https://slow.test')),
+  ];
+  // busy posts every hour, slow every ten hours.
+  Map<String, dynamic> post(String site, int id, int hoursAgo, int views) => {
+        'id': id,
+        'date_gmt': now
+            .subtract(Duration(hours: hoursAgo))
+            .toIso8601String()
+            .replaceFirst('Z', ''),
+        'link': 'https://$site.test/$id',
+        'title': {'rendered': '$site $id'},
+        'excerpt': {'rendered': ''},
+        'views': views,
+      };
+  final posts = {
+    'busy.test': [
+      for (var i = 0; i < 30; i++) post('busy', i, i, (i * 7) % 30),
+    ],
+    'slow.test': [
+      for (var i = 0; i < 6; i++) post('slow', 100 + i, i * 10, i * 9),
+    ],
+  };
+  final requests = <Uri>[];
+  final down = <String>{};
+  final api = WpApi(MockClient((request) async {
+    requests.add(request.url);
+    if (down.contains(request.url.host)) return http.Response('boom', 500);
+    final q = request.url.queryParameters;
+    final list = [...posts[request.url.host]!];
+    if (q['mediahub_sort'] == 'views') {
+      list.sort((a, b) => (b['views'] as int).compareTo(a['views'] as int));
+    }
+    final page = list
+        .skip(int.parse(q['offset']!))
+        .take(int.parse(q['per_page']!))
+        .toList();
+    return http.Response(jsonEncode(page), 200, headers: _json);
+  }));
+  FeedRepository repo(FeedSort sort, {FeedCache? cache}) => FeedRepository(
+        api,
+        sites,
+        FeedQuery.forYou(const [], sort: sort),
+        firstPageSize: 4,
+        pageSize: 5,
+        clock: () => now,
+        cache: cache,
+      );
+  Future<List<Article>> readAll(FeedRepository repo) async {
+    await repo.refresh();
+    for (var i = 0; i < 30 && repo.hasMore; i++) {
+      await repo.loadMore();
+    }
+    expect(repo.hasMore, isFalse);
+    return repo.items;
+  }
+
+  setUp(() {
+    requests.clear();
+    down.clear();
+  });
+
+  test('newest stays in order from page to page and skips nothing', () async {
+    final items = await readAll(repo(FeedSort.newest));
+    expect(items.length, 36);
+    for (var i = 1; i < items.length; i++) {
+      expect(items[i].date.isAfter(items[i - 1].date), isFalse);
+    }
+    expect(requests.any((u) => u.queryParameters.containsKey('mediahub_sort')),
+        isFalse);
+  });
+
+  test('popular stays in order of views and asks for the last seven days',
+      () async {
+    final items = await readAll(repo(FeedSort.popular));
+    expect(items.length, 36);
+    for (var i = 1; i < items.length; i++) {
+      expect(items[i].views, lessThanOrEqualTo(items[i - 1].views));
+    }
+    final q = requests.first.queryParameters;
+    expect(q['mediahub_sort'], 'views');
+    expect(q['after'], '2026-12-16T10:00:00.000Z');
+    expect(q['_fields'], endsWith(',views'));
+  });
+
+  test('a site that fails does not hold back the other one', () async {
+    down.add('slow.test');
+    final feed = repo(FeedSort.newest);
+    await feed.refresh();
+    expect(feed.items.map((a) => a.id), [0, 1, 2, 3]);
+    down.clear();
+    final added = await feed.loadMore();
+    expect(added.map((a) => a.source.id).toSet(), {'busy', 'slow'});
+  });
+
+  test('offline, each order shows its own last feed', () async {
+    SharedPreferences.setMockInitialValues({});
+    final cache = FeedCache(await SharedPreferences.getInstance(), sites);
+    final newest = repo(FeedSort.newest, cache: cache);
+    final popular = repo(FeedSort.popular, cache: cache);
+    await newest.refresh();
+    await popular.refresh();
+    final shown = [for (final a in popular.items) a.key];
+    expect(shown, isNot([for (final a in newest.items) a.key]));
+    down.addAll(['busy.test', 'slow.test']);
+    final offline = repo(FeedSort.popular, cache: cache);
+    await offline.refresh();
+    expect(offline.fromCache, isTrue);
+    expect([for (final a in offline.items) a.key], shown);
+  });
+}

@@ -35,7 +35,9 @@ class WpApi {
       'id,date_gmt,link,title,excerpt,content,categories,tags,mediahub';
 
   /// Newest posts first. `offset` rather than `page` so the first, smaller
-  /// fetch and the later, larger ones never skip or repeat a post.
+  /// fetch and the later, larger ones never skip or repeat a post. With
+  /// [mostViewedSince], the most viewed posts published since then come first;
+  /// a site whose bridge is older than 0.2.0 still answers newest first.
   Future<List<Article>> posts(
     Source source, {
     int offset = 0,
@@ -43,12 +45,20 @@ class WpApi {
     List<int> categories = const [],
     List<int> tags = const [],
     String? search,
+    DateTime? mostViewedSince,
   }) async {
     final query = <String, String>{
       'per_page': '$perPage',
       'offset': '$offset',
-      '_fields': _fields(source, _listFields),
+      '_fields': _fields(
+        source,
+        mostViewedSince == null ? _listFields : '$_listFields,views',
+      ),
     };
+    if (mostViewedSince != null) {
+      query['mediahub_sort'] = 'views';
+      query['after'] = mostViewedSince.toUtc().toIso8601String();
+    }
     if (categories.isNotEmpty) query['categories'] = categories.join(',');
     if (tags.isNotEmpty) query['tags'] = tags.join(',');
     if (search != null && search.isNotEmpty) query['search'] = search;

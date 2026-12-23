@@ -31,6 +31,7 @@ to be set once the sites' current mobile metrics are known**.
 ## Scope
 **MVP**
 - Onboarding in three steps (design canvas): role (preselects topics), pick at least 3 categories or tags (popular ones, merged across the 4 sites), then sources (which of the 4 sites to read) and a notification choice that is only recorded.
+- Home feed order: a switch above the feed with Για σένα (the ranked For You feed, default), Δημοφιλή (most viewed on the sites over the last 7 days) and Νεότερα (strictly newest); the choice is remembered (2026-12-23).
 - For You feed: cover story plus card pages in twelve layouts that take turns (2026-12-23), vertical card-stack page transition, pull to refresh, infinite paging.
 - Sections tab (design canvas screen 05, 2026-12-22): one list of ten curated topics that each span several categories of the sites, with the sites' favicons and Follow/Following in place, then anything else the reader follows. A switch shows them as boxes with photos instead, and the choice is kept on the device. The search field filters all topics and, on submit, searches the stories of the sites.
 - Article reader: hero image, title, source, author, date, body HTML with image captions, share, "open on site", then up to three related stories from the article's first category or tag.
